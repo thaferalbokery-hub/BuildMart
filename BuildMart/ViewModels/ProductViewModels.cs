@@ -67,9 +67,9 @@ namespace BuildMart.ViewModels
             HasDiscount ? (int)Math.Round((Price - DiscountPrice.Value) / Price * 100m) : 0;
 
         public StockStatus StockStatus =>
-            StockQuantity <= 0 ? StockStatus.OutOfStock
-            : StockQuantity <= 10 ? StockStatus.LowStock
-            : StockStatus.InStock;
+            StockQuantity <= 0 ? Models.StockStatus.OutOfStock
+            : StockQuantity <= 10 ? Models.StockStatus.LowStock
+            : Models.StockStatus.InStock;
     }
 
     /// <summary>Search, filter and paging criteria for the product catalog.</summary>

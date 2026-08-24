@@ -1,6 +1,6 @@
 # BuildMart — Setup & Operations Guide
 
-BuildMart is a production-quality **ASP.NET Core MVC (.NET 8)** e-commerce and
+BuildMart is a production-quality **ASP.NET Core MVC (.NET 9)** e-commerce and
 inventory management system for a building-materials supplier. This guide explains how
 to configure, migrate, seed, run and operate the system.
 
@@ -10,7 +10,7 @@ to configure, migrate, seed, run and operate the system.
 
 | Requirement | Version / Notes |
 |-------------|-----------------|
-| .NET SDK | 8.0 or later (`dotnet --version`) |
+| .NET SDK | 9.0 or later (`dotnet --version`) |
 | SQL Server | SQL Server 2019+, SQL Server Express, or LocalDB |
 | EF Core tools | `dotnet tool install --global dotnet-ef` |
 | IDE (optional) | Visual Studio 2022, JetBrains Rider, or VS Code |

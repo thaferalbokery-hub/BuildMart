@@ -9,7 +9,7 @@ each item can be verified directly in the codebase.
 
 | ID | Requirement | Implementation |
 |----|-------------|----------------|
-| A1 | ASP.NET Core MVC project (.NET 8) | `BuildMart/BuildMart.csproj` |
+| A1 | ASP.NET Core MVC project (.NET 9) | `BuildMart/BuildMart.csproj` |
 | A2 | Dependency injection, middleware pipeline, routing | `BuildMart/Program.cs` |
 | A3 | Configuration + connection string + seed settings | `BuildMart/appsettings.json`, `appsettings.Development.json` |
 | A4 | Layered architecture (Views → Controllers → Services → Repositories → EF Core) | `Controllers/`, `Services/`, `Repositories/`, `Data/` |

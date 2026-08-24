@@ -1,6 +1,6 @@
 # BuildMart
 
-**BuildMart** is a production-quality **ASP.NET Core MVC (.NET 8)** e-commerce and
+**BuildMart** is a production-quality **ASP.NET Core MVC (.NET 9)** e-commerce and
 inventory management system for a building-materials supplier — cement, steel, bricks,
 timber, paints, plumbing, electrical, tools, insulation and tiles.
 
@@ -36,7 +36,7 @@ built on Entity Framework Core (Code-First) over SQL Server with ASP.NET Core Id
 
 | Layer | Technology |
 |-------|------------|
-| Framework | ASP.NET Core MVC, .NET 8 |
+| Framework | ASP.NET Core MVC, .NET 9 (EF Core 9, Identity 9) |
 | ORM | Entity Framework Core (Code-First + Migrations) |
 | Database | SQL Server |
 | Identity | ASP.NET Core Identity with roles (`Admin`, `Customer`) |

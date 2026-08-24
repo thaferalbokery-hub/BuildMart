@@ -13,6 +13,9 @@ namespace BuildMart.Data
     /// </summary>
     public static class DbSeeder
     {
+        /// <summary>Static image that is guaranteed to exist under wwwroot/images.</summary>
+        private const string PlaceholderImageUrl = "/images/product-placeholder.svg";
+
         public static async Task SeedAsync(IServiceProvider services)
         {
             var context = services.GetRequiredService<ApplicationDbContext>();
@@ -23,7 +26,16 @@ namespace BuildMart.Data
 
             try
             {
-                await context.Database.MigrateAsync();
+                // When migration files exist in the project we apply them; otherwise the
+                // schema is created directly from the model so a fresh clone always runs.
+                if (context.Database.GetMigrations().Any())
+                {
+                    await context.Database.MigrateAsync();
+                }
+                else
+                {
+                    await context.Database.EnsureCreatedAsync();
+                }
 
                 await SeedRolesAsync(roleManager);
                 var admin = await SeedAdminAsync(userManager, configuration);
@@ -366,7 +378,9 @@ namespace BuildMart.Data
                 CategoryId = categories[p.CategoryName],
                 BrandId = brands[p.BrandName],
                 CreatedAt = DateTime.UtcNow.AddDays(-(150 - index * 3)),
-                ImageUrl = null
+                // Points at a real static asset so catalog cards never show a broken image.
+                // Administrators replace it with a photo through the product image CRUD screens.
+                ImageUrl = PlaceholderImageUrl
             }).ToList();
 
             context.Products.AddRange(entities);
@@ -467,21 +481,14 @@ namespace BuildMart.Data
 
             foreach (var product in products)
             {
-                var slug = product.SKU.ToLowerInvariant();
-
+                // Only URLs that really resolve under wwwroot are seeded, so the storefront
+                // never renders a broken image. Administrators replace this record with a
+                // real photograph through the product image CRUD screens.
                 images.Add(new ProductImage
                 {
                     ProductId = product.Id,
-                    ImageUrl = $"/images/catalog/{slug}-main.svg",
+                    ImageUrl = PlaceholderImageUrl,
                     IsPrimary = true,
-                    CreatedAt = product.CreatedAt
-                });
-
-                images.Add(new ProductImage
-                {
-                    ProductId = product.Id,
-                    ImageUrl = $"/images/catalog/{slug}-detail.svg",
-                    IsPrimary = false,
                     CreatedAt = product.CreatedAt
                 });
             }

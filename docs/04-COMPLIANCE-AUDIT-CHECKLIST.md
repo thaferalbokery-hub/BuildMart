@@ -9,7 +9,7 @@ Legend: **[x]** implemented and verifiable in the repository.
 
 ## 1. Platform and project
 
-- [x] ASP.NET Core MVC application targeting .NET 8 — `BuildMart/BuildMart.csproj`
+- [x] ASP.NET Core MVC application targeting .NET 9 — `BuildMart/BuildMart.csproj`
 - [x] MVC pattern respected (no business logic inside views) — `Controllers/`, `Services/`
 - [x] Dependency injection used for every service and repository — `Program.cs`
 - [x] Configuration externalised (connection string, seed credentials) — `appsettings.json`
