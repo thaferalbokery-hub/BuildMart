@@ -1,0 +1,10 @@
+@model int
+
+<a class="nav-icon-link" asp-controller="Wishlist" asp-action="Index" title="My Wishlist">
+    <i class="bi bi-heart"></i>
+    <span class="nav-icon-label">Wishlist</span>
+    @if (Model > 0)
+    {
+        <span class="nav-badge nav-badge-alt">@Model</span>
+    }
+</a>

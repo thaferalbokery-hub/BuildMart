@@ -1,0 +1,112 @@
+@model ProductListViewModel
+
+@{
+    var imageUrl = string.IsNullOrEmpty(Model.ImageUrl) ? null : Model.ImageUrl;
+    var stockLabel = Model.StockStatus switch
+    {
+        StockStatus.OutOfStock => "Out of Stock",
+        StockStatus.LowStock => "Low Stock",
+        _ => "In Stock"
+    };
+    var stockClass = Model.StockStatus switch
+    {
+        StockStatus.OutOfStock => "stock-out",
+        StockStatus.LowStock => "stock-low",
+        _ => "stock-in"
+    };
+}
+
+<div class="product-card h-100">
+    <div class="product-thumb">
+        <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
+            @if (imageUrl != null)
+            {
+                <img src="@imageUrl" alt="@Model.Name" loading="lazy"
+                     onerror="this.style.display='none'; this.parentElement.classList.add('thumb-fallback');" />
+            }
+            else
+            {
+                <span class="thumb-placeholder"><i class="bi bi-box-seam"></i></span>
+            }
+        </a>
+
+        @if (Model.HasDiscount)
+        {
+            <span class="badge-discount">-@Model.DiscountPercentage%</span>
+        }
+        @if (Model.IsFeatured)
+        {
+            <span class="badge-featured">Featured</span>
+        }
+    </div>
+
+    <div class="product-body">
+        <span class="product-category">@Model.CategoryName</span>
+        <h3 class="product-name">
+            <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        </h3>
+        <span class="product-brand">@Model.BrandName</span>
+
+        @if (Model.ReviewCount > 0)
+        {
+            <div class="product-rating">
+                @for (var star = 1; star <= 5; star++)
+                {
+                    <i class="bi @(star <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                }
+                <span class="rating-count">(@Model.ReviewCount)</span>
+            </div>
+        }
+
+        <div class="product-price">
+            @if (Model.HasDiscount)
+            {
+                <span class="price-current">@Model.EffectivePrice.ToString("C")</span>
+                <span class="price-old">@Model.Price.ToString("C")</span>
+            }
+            else
+            {
+                <span class="price-current">@Model.Price.ToString("C")</span>
+            }
+            <span class="price-unit">/ @Model.Unit.ToString()</span>
+        </div>
+
+        <div class="product-stock @stockClass">
+            <i class="bi bi-box"></i> @stockLabel
+            @if (Model.StockQuantity > 0)
+            {
+                <span class="text-muted">- @Model.StockQuantity @Model.Unit</span>
+            }
+        </div>
+    </div>
+
+    <div class="product-actions">
+        @if (Model.StockQuantity > 0)
+        {
+            <form asp-controller="Cart" asp-action="Add" method="post" class="flex-grow-1">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="quantity" value="1" />
+                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                <button type="submit" class="btn btn-accent w-100 btn-sm">
+                    <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                </button>
+            </form>
+        }
+        else
+        {
+            <button type="button" class="btn btn-secondary w-100 btn-sm flex-grow-1" disabled>
+                <i class="bi bi-x-circle me-1"></i>Out of Stock
+            </button>
+        }
+
+        <form asp-controller="Wishlist" asp-action="Add" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+            <button type="submit" class="btn btn-outline-navy btn-sm" title="Add to Wishlist">
+                <i class="bi bi-heart"></i>
+            </button>
+        </form>
+    </div>
+</div>

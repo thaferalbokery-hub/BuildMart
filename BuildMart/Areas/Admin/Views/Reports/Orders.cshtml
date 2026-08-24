@@ -1,0 +1,150 @@
+@model OrderReportViewModel
+@using BuildMart.Areas.Admin.Models
+
+@{
+    ViewData["Title"] = "Order Report";
+    ViewData["ActiveMenu"] = "Reports";
+    var statuses = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>().ToList();
+    var currentStatus = ViewBag.StatusFilter as OrderStatus?;
+    var maxStatusCount = Model.StatusBreakdown.Any() ? Model.StatusBreakdown.Max(s => s.Count) : 0;
+
+    string StatusClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "status-pending",
+        OrderStatus.Confirmed => "status-confirmed",
+        OrderStatus.Processing => "status-processing",
+        OrderStatus.Shipped => "status-shipped",
+        OrderStatus.Delivered => "status-delivered",
+        _ => "status-cancelled"
+    };
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Orders", Value = Model.TotalOrders.ToString(), Icon = "bi-receipt", Variant = "navy" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Value", Value = Model.TotalValue.ToString("C0"), Icon = "bi-cash-coin", Variant = "success", Note = "Excludes cancelled orders" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Pending", Value = (Model.StatusBreakdown.FirstOrDefault(s => s.Status == OrderStatus.Pending)?.Count ?? 0).ToString(), Icon = "bi-hourglass-split", Variant = "warning" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Delivered", Value = (Model.StatusBreakdown.FirstOrDefault(s => s.Status == OrderStatus.Delivered)?.Count ?? 0).ToString(), Icon = "bi-check-circle", Variant = "success" })" />
+    </div>
+</div>
+
+<div class="panel mb-3">
+    <h5 class="panel-title">Orders by Status</h5>
+
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Orders</th>
+                    <th style="width: 240px;">Distribution</th>
+                    <th>Total Value</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.StatusBreakdown)
+                {
+                    var percent = maxStatusCount > 0 ? (int)(row.Count / (double)maxStatusCount * 100) : 0;
+                    <tr>
+                        <td><span class="status-badge @StatusClass(row.Status)">@row.Status.ToString()</span></td>
+                        <td class="fw-bold">@row.Count</td>
+                        <td>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: @percent%;"></div>
+                            </div>
+                        </td>
+                        <td class="fw-bold">@row.Total.ToString("C")</td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-navy"
+                               asp-area="Admin" asp-controller="Reports" asp-action="Orders" asp-route-status="@row.Status">
+                                Filter
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">
+            Order List
+            @if (currentStatus.HasValue)
+            {
+                <span class="status-badge @StatusClass(currentStatus.Value) ms-2">@currentStatus.Value.ToString()</span>
+            }
+        </h5>
+
+        <form asp-area="Admin" asp-controller="Reports" asp-action="Orders" method="get" class="d-flex gap-2">
+            <select class="form-select form-select-sm" name="status">
+                <option value="">All statuses</option>
+                @foreach (var status in statuses)
+                {
+                    <option value="@status" selected="@(currentStatus == status)">@status.ToString()</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-sm btn-accent text-nowrap">
+                <i class="bi bi-funnel me-1"></i>Apply
+            </button>
+        </form>
+    </div>
+
+    @if (!Model.Orders.Any())
+    {
+        <p class="fs-small text-muted mb-0">No orders match the selected status.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td class="fw-bold text-navy">@order.OrderNumber</td>
+                            <td>
+                                <div class="fs-small">@order.CustomerName</div>
+                                <span class="fs-small text-muted">@order.CustomerEmail</span>
+                            </td>
+                            <td class="fs-small">@order.OrderDate.ToString("dd MMM yyyy")</td>
+                            <td>@order.ItemCount</td>
+                            <td class="fw-bold">@order.TotalAmount.ToString("C")</td>
+                            <td class="fs-small">
+                                @order.PaymentMethod.ToString()
+                                <div class="text-muted">@order.PaymentStatus.ToString()</div>
+                            </td>
+                            <td><span class="status-badge @StatusClass(order.Status)">@order.Status.ToString()</span></td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-navy"
+                                   asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,94 @@
+@model ProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>My Account</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">My Profile</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">Member since @ViewBag.MemberSince &middot; Role: @ViewBag.Roles</span>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="panel mb-4">
+                <h5 class="panel-title">Account Summary</h5>
+                <div class="summary-row"><span>Total Orders</span><span class="fw-bold">@Model.TotalOrders</span></div>
+                <div class="summary-row"><span>Total Spent</span><span class="fw-bold">@Model.TotalSpent.ToString("C")</span></div>
+                <div class="summary-row"><span>Wishlist Items</span><span class="fw-bold">@Model.WishlistCount</span></div>
+                <div class="summary-row"><span>Reviews Written</span><span class="fw-bold">@Model.ReviewCount</span></div>
+            </div>
+
+            <div class="panel">
+                <h5 class="panel-title">Quick Links</h5>
+                <a class="btn btn-outline-navy w-100 mb-2" asp-controller="Orders" asp-action="Index">
+                    <i class="bi bi-box-seam me-1"></i>My Orders
+                </a>
+                <a class="btn btn-outline-navy w-100 mb-2" asp-controller="Wishlist" asp-action="Index">
+                    <i class="bi bi-heart me-1"></i>My Wishlist
+                </a>
+                <a class="btn btn-outline-navy w-100 mb-2" asp-controller="Reviews" asp-action="Index">
+                    <i class="bi bi-star me-1"></i>My Reviews
+                </a>
+                <a class="btn btn-accent w-100" asp-controller="Account" asp-action="ChangePassword">
+                    <i class="bi bi-shield-lock me-1"></i>Change Password
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="panel">
+                <h5 class="panel-title">Personal Information</h5>
+
+                <form asp-controller="Account" asp-action="Profile" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="FullName"></label>
+                            <input class="form-control" asp-for="FullName" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="Email"></label>
+                            <input class="form-control" asp-for="Email" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="PhoneNumber"></label>
+                            <input class="form-control" asp-for="PhoneNumber" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="CreatedAt"></label>
+                            <input class="form-control" value="@Model.CreatedAt.ToString("dd MMM yyyy")" disabled />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" asp-for="Address"></label>
+                            <textarea class="form-control" asp-for="Address" rows="3"></textarea>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-accent mt-4">
+                        <i class="bi bi-check2 me-1"></i>Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,114 @@
+@model List<OrderListViewModel>
+
+@{
+    ViewData["Title"] = "Manage Orders";
+    ViewData["ActiveMenu"] = "Orders";
+    var statuses = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>().ToList();
+    var currentStatus = ViewBag.StatusFilter as OrderStatus?;
+
+    string StatusClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "status-pending",
+        OrderStatus.Confirmed => "status-confirmed",
+        OrderStatus.Processing => "status-processing",
+        OrderStatus.Shipped => "status-shipped",
+        OrderStatus.Delivered => "status-delivered",
+        _ => "status-cancelled"
+    };
+}
+
+<div class="panel mb-3">
+    <form asp-area="Admin" asp-controller="Orders" asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Search</label>
+            <input class="form-control" name="keyword" value="@ViewBag.Keyword"
+                   placeholder="Order number, customer name, phone or email" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Order Status</label>
+            <select class="form-select" name="status">
+                <option value="">All statuses</option>
+                @foreach (var status in statuses)
+                {
+                    <option value="@status" selected="@(currentStatus == status)">@status.ToString()</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-accent flex-grow-1">
+                <i class="bi bi-funnel me-1"></i>Filter
+            </button>
+            <a class="btn btn-outline-navy" asp-area="Admin" asp-controller="Orders" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<p class="fs-small text-muted mb-3">
+    @ViewBag.OrderCount order(s) &middot; Total value @(((decimal)ViewBag.TotalValue).ToString("C"))
+</p>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-receipt"></i>
+        <h5>No orders match the current filter</h5>
+        <p>Adjust the search keyword or status filter and try again.</p>
+        <a class="btn btn-accent" asp-area="Admin" asp-controller="Orders" asp-action="Index">Show All Orders</a>
+    </div>
+}
+else
+{
+    <div class="table-wrapper">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="fw-bold text-navy">@order.OrderNumber</span>
+                                <div class="fs-small text-muted">@order.OrderDate.ToString("dd MMM yyyy HH:mm")</div>
+                            </td>
+                            <td>
+                                <div class="fs-small fw-semibold">@order.CustomerName</div>
+                                <span class="fs-small text-muted">@order.CustomerEmail</span>
+                            </td>
+                            <td>@order.ItemCount</td>
+                            <td class="fw-bold">@order.TotalAmount.ToString("C")</td>
+                            <td class="fs-small">
+                                @order.PaymentMethod.ToString()
+                                <div>
+                                    <span class="status-badge @(order.PaymentStatus == PaymentStatus.Paid ? "status-delivered" : order.PaymentStatus == PaymentStatus.Refunded ? "status-cancelled" : "status-pending")">
+                                        @order.PaymentStatus.ToString()
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge @StatusClass(order.Status)">@order.Status.ToString()</span>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-accent"
+                                   asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">
+                                    <i class="bi bi-eye me-1"></i>Manage
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

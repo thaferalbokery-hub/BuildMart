@@ -1,0 +1,61 @@
+@model ProductCatalogViewModel
+
+@{
+    ViewData["Title"] = ViewBag.BrandName + " Products";
+    var filter = Model.Filter;
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>@ViewBag.BrandName</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Brands" asp-action="Index">Brands</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@ViewBag.BrandName</li>
+            </ol>
+        </nav>
+        <p class="fs-small text-muted mb-0">@ViewBag.BrandDescription</p>
+        <span class="fs-small text-muted">@ViewBag.ResultCount product(s) from this brand</span>
+    </div>
+</div>
+
+<div class="container">
+    @if (!Model.Products.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5>No products from this brand yet</h5>
+            <p>Please check back soon or browse the full catalogue.</p>
+            <a class="btn btn-accent" asp-controller="Products" asp-action="Index">Browse All Products</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var product in Model.Products)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-4" aria-label="Brand pages">
+                <ul class="pagination justify-content-center">
+                    @for (var page = 1; page <= Model.TotalPages; page++)
+                    {
+                        <li class="page-item @(page == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link"
+                               asp-controller="Brands" asp-action="Details"
+                               asp-route-id="@filter.BrandId"
+                               asp-route-page="@page">@page</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

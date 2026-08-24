@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "About BuildMart";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>About BuildMart</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">About</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <h2 class="panel-title">Quality Materials. Reliable Construction.</h2>
+                <p>
+                    BuildMart is a building materials supplier serving contractors, engineering consultancies,
+                    developers and homeowners since @ViewBag.FoundedYear. We stock the full material chain for
+                    a construction project: cement and aggregates for the structure, bricks and blocks for the
+                    envelope, tiles and paint for the finishes, and the plumbing, electrical and insulation
+                    products that make a building functional.
+                </p>
+                <p>
+                    Our catalogue is organised by category, brand and unit of measurement so that quantity
+                    surveyors can convert a bill of quantities into an order in minutes. Stock levels shown on
+                    the site are live, which means the quantity you see is the quantity available in our yard.
+                </p>
+
+                <h5 class="mt-4">Our Objectives</h5>
+                <ul>
+                    <li>Give buyers a single, searchable catalogue instead of scattered phone quotations.</li>
+                    <li>Maintain accurate inventory so that orders are never confirmed against stock we do not hold.</li>
+                    <li>Provide transparent unit pricing with clearly displayed discounts.</li>
+                    <li>Track every order through a documented status flow from Pending to Delivered.</li>
+                    <li>Publish verified customer reviews so buyers can judge material performance honestly.</li>
+                </ul>
+
+                <h5 class="mt-4">How We Work</h5>
+                <p>
+                    Orders placed on BuildMart reduce warehouse stock immediately, so two customers can never
+                    be promised the same pallet. Our operations team then moves each order through confirmation,
+                    processing, dispatch and delivery, and customers can follow that progress from their account
+                    at any time. Cancelled orders automatically return their quantities to inventory.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel">
+                <h5 class="panel-title">At a Glance</h5>
+                <div class="summary-row"><span>Founded</span><span class="fw-bold">@ViewBag.FoundedYear</span></div>
+                <div class="summary-row"><span>Head Office</span><span class="fw-bold">Springfield, IL</span></div>
+                <div class="summary-row"><span>Delivery</span><span class="fw-bold">Nationwide</span></div>
+                <div class="summary-row"><span>Payment</span><span class="fw-bold">COD / Transfer</span></div>
+                <div class="summary-row"><span>Support Hours</span><span class="fw-bold">Mon - Sat</span></div>
+
+                <a class="btn btn-accent w-100 mt-3" asp-controller="Products" asp-action="Index">
+                    Browse the Catalogue
+                </a>
+                <a class="btn btn-outline-navy w-100 mt-2" asp-controller="Home" asp-action="Contact">
+                    Contact Our Team
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

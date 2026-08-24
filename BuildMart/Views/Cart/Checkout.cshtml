@@ -1,0 +1,137 @@
+@model CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>Checkout</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Cart" asp-action="Index">Shopping Cart</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">@ViewBag.ItemCount item(s) ready for delivery</span>
+    </div>
+</div>
+
+<div class="container">
+    <form asp-controller="Cart" asp-action="Checkout" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="panel mb-4">
+                    <h5 class="panel-title">Delivery Details</h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="CustomerName"></label>
+                            <input class="form-control" asp-for="CustomerName" />
+                            <span asp-validation-for="CustomerName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="PhoneNumber"></label>
+                            <input class="form-control" asp-for="PhoneNumber" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" asp-for="ShippingAddress"></label>
+                            <textarea class="form-control" asp-for="ShippingAddress" rows="3"
+                                      placeholder="Site address, street, city, state and postal code"></textarea>
+                            <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" asp-for="Notes"></label>
+                            <textarea class="form-control" asp-for="Notes" rows="2"
+                                      placeholder="Delivery instructions, access times or contact details"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel mb-4">
+                    <h5 class="panel-title">Payment Method</h5>
+
+                    <div class="form-check border rounded p-3 mb-2 ms-0">
+                        <input class="form-check-input ms-0 me-2" type="radio" asp-for="PaymentMethod"
+                               value="@PaymentMethod.CashOnDelivery" id="payCod" />
+                        <label class="form-check-label" for="payCod">
+                            <strong>Cash on Delivery</strong>
+                            <div class="fs-small text-muted">
+                                Pay the driver in cash when the materials arrive at your site.
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="form-check border rounded p-3 ms-0">
+                        <input class="form-check-input ms-0 me-2" type="radio" asp-for="PaymentMethod"
+                               value="@PaymentMethod.BankTransfer" id="payTransfer" />
+                        <label class="form-check-label" for="payTransfer">
+                            <strong>Bank Transfer</strong>
+                            <div class="fs-small text-muted">
+                                Transfer the invoice total to our account; the order ships after confirmation.
+                            </div>
+                        </label>
+                    </div>
+
+                    <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                </div>
+
+                <div class="panel">
+                    <h5 class="panel-title">Order Items</h5>
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Unit Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Cart.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="fw-bold text-navy">@item.ProductName</span>
+                                            <div class="fs-small text-muted">@item.CategoryName</div>
+                                        </td>
+                                        <td>@item.UnitPrice.ToString("C")</td>
+                                        <td>@item.Quantity @item.Unit.ToString()</td>
+                                        <td class="fw-bold">@item.LineTotal.ToString("C")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <partial name="_CartSummary" model="Model.Cart" />
+
+                <button type="submit" class="btn btn-accent w-100 mt-3">
+                    <i class="bi bi-check2-circle me-1"></i>Place Order
+                </button>
+                <a class="btn btn-outline-navy w-100 mt-2" asp-controller="Cart" asp-action="Index">
+                    Back to Cart
+                </a>
+
+                <div class="alert alert-info fs-small mt-3 mb-0">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Stock is validated again when the order is created, so you never receive a
+                    confirmation for materials we cannot deliver.
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

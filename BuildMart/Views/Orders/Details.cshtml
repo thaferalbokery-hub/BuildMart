@@ -1,0 +1,150 @@
+@model Order
+
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+
+    string StatusClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "status-pending",
+        OrderStatus.Confirmed => "status-confirmed",
+        OrderStatus.Processing => "status-processing",
+        OrderStatus.Shipped => "status-shipped",
+        OrderStatus.Delivered => "status-delivered",
+        _ => "status-cancelled"
+    };
+
+    var canCancel = Model.Status == OrderStatus.Pending || Model.Status == OrderStatus.Confirmed;
+    var subtotal = Model.OrderItems.Sum(i => i.TotalPrice);
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>Order @Model.OrderNumber</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Orders" asp-action="Index">My Orders</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.OrderNumber</li>
+            </ol>
+        </nav>
+        <span class="status-badge @StatusClass(Model.Status)">@Model.Status.ToString()</span>
+        <span class="fs-small text-muted ms-2">Placed on @Model.OrderDate.ToString("dd MMM yyyy HH:mm")</span>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel mb-4">
+                <h5 class="panel-title">Order Items (@ViewBag.ItemCount)</h5>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            @if (!string.IsNullOrEmpty(item.Product?.ImageUrl))
+                                            {
+                                                <img class="thumb-sm" src="@item.Product.ImageUrl" alt="@item.ProductName"
+                                                     onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\'><i class=\'bi bi-box-seam\'></i></span>';" />
+                                            }
+                                            else
+                                            {
+                                                <span class="thumb-sm-placeholder"><i class="bi bi-box-seam"></i></span>
+                                            }
+                                            <div>
+                                                <a class="fw-bold text-navy"
+                                                   asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                                                    @item.ProductName
+                                                </a>
+                                                @if (item.Product?.Category != null)
+                                                {
+                                                    <div class="fs-small text-muted">@item.Product.Category.Name</div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@item.UnitPrice.ToString("C")</td>
+                                    <td>@item.Quantity @(item.Product != null ? item.Product.Unit.ToString() : "")</td>
+                                    <td class="fw-bold">@item.TotalPrice.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h5 class="panel-title">Shipping Information</h5>
+                <div class="row g-3 fs-small">
+                    <div class="col-md-6">
+                        <strong>Customer Name</strong>
+                        <div>@Model.CustomerName</div>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Phone Number</strong>
+                        <div>@Model.PhoneNumber</div>
+                    </div>
+                    <div class="col-12">
+                        <strong>Shipping Address</strong>
+                        <div>@Model.ShippingAddress</div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="col-12">
+                            <strong>Order Notes</strong>
+                            <div>@Model.Notes</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="summary-card mb-3">
+                <h5 class="summary-title">Payment Summary</h5>
+                <div class="summary-row"><span>Subtotal</span><span>@subtotal.ToString("C")</span></div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>@((Model.TotalAmount - subtotal).ToString("C"))</span>
+                </div>
+                <hr />
+                <div class="summary-row summary-total">
+                    <span>Total</span><span>@Model.TotalAmount.ToString("C")</span>
+                </div>
+                <div class="summary-row"><span>Payment Method</span><span>@Model.PaymentMethod.ToString()</span></div>
+                <div class="summary-row"><span>Payment Status</span><span class="fw-bold">@Model.PaymentStatus.ToString()</span></div>
+            </div>
+
+            <a class="btn btn-accent w-100 mb-2" asp-controller="Orders" asp-action="Track" asp-route-id="@Model.Id">
+                <i class="bi bi-geo-alt me-1"></i>Track This Order
+            </a>
+
+            @if (canCancel)
+            {
+                <form asp-controller="Orders" asp-action="Cancel" method="post"
+                      data-confirm="Cancel this order? The reserved stock will be returned to inventory.">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-outline-danger w-100 mb-2">
+                        <i class="bi bi-x-circle me-1"></i>Cancel Order
+                    </button>
+                </form>
+            }
+
+            <a class="btn btn-outline-navy w-100" asp-controller="Orders" asp-action="Index">
+                Back to My Orders
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,93 @@
+@model List<Category>
+
+@{
+    ViewData["Title"] = "Manage Categories";
+    ViewData["ActiveMenu"] = "Categories";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <span class="fs-small text-muted">
+        @ViewBag.CategoryCount category(ies) &middot; @ViewBag.ActiveCount active
+    </span>
+    <a class="btn btn-accent" asp-area="Admin" asp-controller="Categories" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i>Add New Category
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-grid"></i>
+        <h5>No categories yet</h5>
+        <p>Create your first building material category to start organising the catalogue.</p>
+        <a class="btn btn-accent" asp-area="Admin" asp-controller="Categories" asp-action="Create">Add Category</a>
+    </div>
+}
+else
+{
+    <div class="table-wrapper">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">Image</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Products</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(category.ImageUrl))
+                                {
+                                    <img class="thumb-sm" src="@category.ImageUrl" alt="@category.Name"
+                                         onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\'><i class=\'bi bi-image\'></i></span>';" />
+                                }
+                                else
+                                {
+                                    <span class="thumb-sm-placeholder"><i class="bi bi-grid"></i></span>
+                                }
+                            </td>
+                            <td><span class="fw-bold text-navy">@category.Name</span></td>
+                            <td class="fs-small text-muted">
+                                @(category.Description != null && category.Description.Length > 90
+                                    ? category.Description.Substring(0, 90) + "..."
+                                    : category.Description)
+                            </td>
+                            <td><span class="fw-bold">@category.Products.Count</span></td>
+                            <td>
+                                <span class="status-badge @(category.IsActive ? "status-delivered" : "status-cancelled")">
+                                    @(category.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td class="fs-small text-muted">@category.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-navy"
+                                   asp-area="Admin" asp-controller="Categories" asp-action="Details" asp-route-id="@category.Id"
+                                   title="Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a class="btn btn-sm btn-accent"
+                                   asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@category.Id"
+                                   title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a class="btn btn-sm btn-outline-danger"
+                                   asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@category.Id"
+                                   title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

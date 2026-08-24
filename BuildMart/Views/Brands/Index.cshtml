@@ -1,0 +1,51 @@
+@model List<Brand>
+
+@{
+    ViewData["Title"] = "Trusted Brands";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>Trusted Brands</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Brands</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">@ViewBag.BrandCount active brands</span>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-3">
+        @foreach (var brand in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="panel h-100">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="brand-logo m-0">
+                            @if (!string.IsNullOrEmpty(brand.LogoUrl))
+                            {
+                                <img src="@brand.LogoUrl" alt="@brand.Name" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-award"></i>
+                            }
+                        </span>
+                        <div>
+                            <h5 class="mb-0">@brand.Name</h5>
+                            <span class="fs-small text-muted">@brand.Products.Count product(s)</span>
+                        </div>
+                    </div>
+                    <p class="fs-small text-muted">@brand.Description</p>
+                    <a class="btn btn-outline-navy btn-sm w-100"
+                       asp-controller="Brands" asp-action="Details" asp-route-id="@brand.Id">
+                        View Products
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

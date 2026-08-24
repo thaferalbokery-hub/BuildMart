@@ -1,0 +1,72 @@
+@model Product
+
+@{
+    ViewData["Title"] = $"Delete {Model.Name}";
+    ViewData["ActiveMenu"] = "Products";
+    var hasOrders = (bool)(ViewBag.HasOrders ?? false);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="panel">
+            <h5 class="panel-title text-danger">
+                <i class="bi bi-exclamation-triangle me-1"></i>Confirm Deletion
+            </h5>
+
+            @if (hasOrders)
+            {
+                <div class="alert alert-warning">
+                    <strong>This product appears in existing orders.</strong><br />
+                    To preserve order history it will be deactivated instead of permanently deleted.
+                    Deactivated products are hidden from the storefront.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    <strong>This action cannot be undone.</strong><br />
+                    The product, its gallery images, cart entries, reviews and wishlist entries will be
+                    permanently removed, and the uploaded image files will be deleted from server storage.
+                </div>
+            }
+
+            <div class="d-flex gap-3 align-items-center mb-3">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img class="thumb-sm" style="width: 80px; height: 80px;" src="@Model.ImageUrl" alt="@Model.Name"
+                         onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\' style=\'width:80px;height:80px;\'><i class=\'bi bi-image\'></i></span>';" />
+                }
+                else
+                {
+                    <span class="thumb-sm-placeholder" style="width: 80px; height: 80px;">
+                        <i class="bi bi-image"></i>
+                    </span>
+                }
+                <div>
+                    <h6 class="mb-1">@Model.Name</h6>
+                    <span class="fs-small text-muted">SKU: @Model.SKU</span>
+                </div>
+            </div>
+
+            <div class="summary-row"><span>Category</span><span class="fw-bold">@Model.Category?.Name</span></div>
+            <div class="summary-row"><span>Brand</span><span class="fw-bold">@Model.Brand?.Name</span></div>
+            <div class="summary-row"><span>Price</span><span class="fw-bold">@Model.Price.ToString("C")</span></div>
+            <div class="summary-row"><span>Stock</span><span class="fw-bold">@Model.StockQuantity @Model.Unit.ToString()</span></div>
+            <div class="summary-row"><span>Gallery Images</span><span class="fw-bold">@Model.ProductImages.Count</span></div>
+            <div class="summary-row"><span>Reviews</span><span class="fw-bold">@Model.Reviews.Count</span></div>
+            <div class="summary-row"><span>Order Lines</span><span class="fw-bold">@Model.OrderItems.Count</span></div>
+
+            <form asp-area="Admin" asp-controller="Products" asp-action="Delete" method="post" class="mt-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i>@(hasOrders ? "Deactivate Product" : "Delete Permanently")
+                </button>
+                <a class="btn btn-outline-navy" asp-area="Admin" asp-controller="Products" asp-action="Index">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>

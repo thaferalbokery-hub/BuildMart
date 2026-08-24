@@ -1,0 +1,84 @@
+@model List<MyReviewViewModel>
+
+@{
+    ViewData["Title"] = "My Reviews";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>My Reviews</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">My Reviews</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">
+            @ViewBag.ReviewCount review(s) &middot; @ViewBag.ApprovedCount approved &middot;
+            Average rating @ViewBag.AverageRating
+        </span>
+    </div>
+</div>
+
+<div class="container">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-star"></i>
+            <h5>You have not written any reviews yet</h5>
+            <p>After a delivered order you can review the materials you purchased.</p>
+            <a class="btn btn-accent" asp-controller="Orders" asp-action="Index">View My Orders</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var review in Model)
+            {
+                <div class="col-lg-6">
+                    <div class="panel h-100">
+                        <div class="d-flex gap-3">
+                            @if (!string.IsNullOrEmpty(review.ProductImageUrl))
+                            {
+                                <img class="thumb-sm" src="@review.ProductImageUrl" alt="@review.ProductName"
+                                     onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\'><i class=\'bi bi-box-seam\'></i></span>';" />
+                            }
+                            else
+                            {
+                                <span class="thumb-sm-placeholder"><i class="bi bi-box-seam"></i></span>
+                            }
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="fw-bold text-navy"
+                                   asp-controller="Products" asp-action="Details" asp-route-id="@review.ProductId">
+                                    @review.ProductName
+                                </a>
+                                <div class="review-stars">
+                                    @for (var star = 1; star <= 5; star++)
+                                    {
+                                        <i class="bi @(star <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </div>
+                            </div>
+                            <span class="status-badge @(review.IsApproved ? "status-delivered" : "status-pending")">
+                                @(review.IsApproved ? "Approved" : "Pending")
+                            </span>
+                        </div>
+
+                        <p class="fs-small mt-3 mb-2">@review.Comment</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-small text-muted">@review.CreatedAt.ToString("dd MMM yyyy")</span>
+                            <form asp-controller="Reviews" asp-action="Delete" method="post"
+                                  data-confirm="Delete this review permanently?">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@review.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

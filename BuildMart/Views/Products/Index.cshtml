@@ -1,0 +1,177 @@
+@model ProductCatalogViewModel
+
+@{
+    var filter = Model.Filter;
+    var units = Enum.GetValues(typeof(ProductUnit)).Cast<ProductUnit>().ToList();
+    var stockOptions = Enum.GetValues(typeof(StockStatus)).Cast<StockStatus>().ToList();
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>@ViewData["Title"]</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Products</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">@ViewBag.ResultCount product(s) found</span>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        @* ------------------------- Filter sidebar ------------------------- *@
+        <div class="col-lg-3">
+            <form class="filter-panel" asp-controller="Products" asp-action="Index" method="get">
+                <h6>Search</h6>
+                <input class="form-control mb-2" type="search" name="Keyword" value="@filter.Keyword"
+                       placeholder="Name, SKU, description" />
+
+                <h6>Category</h6>
+                <select class="form-select" name="CategoryId" asp-items="Model.Categories">
+                    <option value="">All Categories</option>
+                </select>
+
+                <h6>Brand</h6>
+                <select class="form-select" name="BrandId" asp-items="Model.Brands">
+                    <option value="">All Brands</option>
+                </select>
+
+                <h6>Price Range</h6>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <input class="form-control" type="number" step="0.01" min="0" name="MinPrice"
+                               value="@(filter.MinPrice?.ToString())" placeholder="Min" />
+                    </div>
+                    <div class="col-6">
+                        <input class="form-control" type="number" step="0.01" min="0" name="MaxPrice"
+                               value="@(filter.MaxPrice?.ToString())" placeholder="Max" />
+                    </div>
+                </div>
+
+                <h6>Unit</h6>
+                <select class="form-select" name="Unit">
+                    <option value="">All Units</option>
+                    @foreach (var unit in units)
+                    {
+                        <option value="@unit" selected="@(filter.Unit == unit)">@unit.ToString()</option>
+                    }
+                </select>
+
+                <h6>Stock Status</h6>
+                <select class="form-select" name="StockStatus">
+                    <option value="">Any Stock Status</option>
+                    @foreach (var status in stockOptions)
+                    {
+                        <option value="@status" selected="@(filter.StockStatus == status)">@status.ToString()</option>
+                    }
+                </select>
+
+                <h6>Options</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="true" name="IsFeatured" id="featuredFilter"
+                           checked="@(filter.IsFeatured == true)" />
+                    <label class="form-check-label fs-small" for="featuredFilter">Featured products only</label>
+                </div>
+
+                <h6>Sort By</h6>
+                <select class="form-select" name="SortBy">
+                    <option value="newest" selected="@(filter.SortBy == "newest")">Newest First</option>
+                    <option value="price_asc" selected="@(filter.SortBy == "price_asc")">Price: Low to High</option>
+                    <option value="price_desc" selected="@(filter.SortBy == "price_desc")">Price: High to Low</option>
+                    <option value="name_asc" selected="@(filter.SortBy == "name_asc")">Name: A to Z</option>
+                    <option value="name_desc" selected="@(filter.SortBy == "name_desc")">Name: Z to A</option>
+                    <option value="stock_desc" selected="@(filter.SortBy == "stock_desc")">Highest Stock</option>
+                    <option value="popular" selected="@(filter.SortBy == "popular")">Most Viewed</option>
+                </select>
+
+                <button type="submit" class="btn btn-accent w-100 mt-3">
+                    <i class="bi bi-funnel me-1"></i>Apply Filters
+                </button>
+                <a class="btn btn-outline-navy w-100 mt-2" asp-controller="Products" asp-action="Index">
+                    Reset Filters
+                </a>
+            </form>
+        </div>
+
+        @* ------------------------- Results grid ------------------------- *@
+        <div class="col-lg-9">
+            @if (!Model.Products.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-search"></i>
+                    <h5>No products match your filters</h5>
+                    <p>Try widening the price range, choosing a different category, or clearing the search keyword.</p>
+                    <a class="btn btn-accent" asp-controller="Products" asp-action="Index">Clear All Filters</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col-6 col-md-4">
+                            <partial name="_ProductCard" model="product" />
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-4" aria-label="Product pages">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-controller="Products" asp-action="Index"
+                                   asp-route-Keyword="@filter.Keyword"
+                                   asp-route-CategoryId="@filter.CategoryId"
+                                   asp-route-BrandId="@filter.BrandId"
+                                   asp-route-MinPrice="@filter.MinPrice"
+                                   asp-route-MaxPrice="@filter.MaxPrice"
+                                   asp-route-Unit="@filter.Unit"
+                                   asp-route-StockStatus="@filter.StockStatus"
+                                   asp-route-IsFeatured="@filter.IsFeatured"
+                                   asp-route-SortBy="@filter.SortBy"
+                                   asp-route-Page="@(Model.CurrentPage - 1)">Previous</a>
+                            </li>
+
+                            @for (var page = 1; page <= Model.TotalPages; page++)
+                            {
+                                <li class="page-item @(page == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-controller="Products" asp-action="Index"
+                                       asp-route-Keyword="@filter.Keyword"
+                                       asp-route-CategoryId="@filter.CategoryId"
+                                       asp-route-BrandId="@filter.BrandId"
+                                       asp-route-MinPrice="@filter.MinPrice"
+                                       asp-route-MaxPrice="@filter.MaxPrice"
+                                       asp-route-Unit="@filter.Unit"
+                                       asp-route-StockStatus="@filter.StockStatus"
+                                       asp-route-IsFeatured="@filter.IsFeatured"
+                                       asp-route-SortBy="@filter.SortBy"
+                                       asp-route-Page="@page">@page</a>
+                                </li>
+                            }
+
+                            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-controller="Products" asp-action="Index"
+                                   asp-route-Keyword="@filter.Keyword"
+                                   asp-route-CategoryId="@filter.CategoryId"
+                                   asp-route-BrandId="@filter.BrandId"
+                                   asp-route-MinPrice="@filter.MinPrice"
+                                   asp-route-MaxPrice="@filter.MaxPrice"
+                                   asp-route-Unit="@filter.Unit"
+                                   asp-route-StockStatus="@filter.StockStatus"
+                                   asp-route-IsFeatured="@filter.IsFeatured"
+                                   asp-route-SortBy="@filter.SortBy"
+                                   asp-route-Page="@(Model.CurrentPage + 1)">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,153 @@
+@model ApplicationUser
+
+@{
+    ViewData["Title"] = Model.FullName;
+    ViewData["ActiveMenu"] = "Customers";
+
+    string StatusClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "status-pending",
+        OrderStatus.Confirmed => "status-confirmed",
+        OrderStatus.Processing => "status-processing",
+        OrderStatus.Shipped => "status-shipped",
+        OrderStatus.Delivered => "status-delivered",
+        _ => "status-cancelled"
+    };
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="panel mb-3">
+            <h5 class="panel-title">Account Information</h5>
+
+            <div class="summary-row"><span>Full Name</span><span class="fw-bold text-navy">@Model.FullName</span></div>
+            <div class="summary-row"><span>Email</span><span class="fs-small">@Model.Email</span></div>
+            <div class="summary-row"><span>Phone</span><span class="fs-small">@Model.PhoneNumber</span></div>
+            <div class="summary-row"><span>Role(s)</span><span class="fw-bold">@ViewBag.Roles</span></div>
+            <div class="summary-row"><span>Registered</span><span>@Model.CreatedAt.ToString("dd MMM yyyy")</span></div>
+            <div class="summary-row">
+                <span>Status</span>
+                <span class="status-badge @(Model.IsActive ? "status-delivered" : "status-cancelled")">
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </span>
+            </div>
+
+            <p class="fs-small text-muted mt-3 mb-0"><strong>Address:</strong><br />@Model.Address</p>
+        </div>
+
+        <div class="panel">
+            <h5 class="panel-title">Activity Summary</h5>
+            <div class="summary-row"><span>Total Orders</span><span class="fw-bold">@ViewBag.OrderCount</span></div>
+            <div class="summary-row"><span>Total Spent</span><span class="fw-bold">@(((decimal)ViewBag.TotalSpent).ToString("C"))</span></div>
+            <div class="summary-row"><span>Reviews</span><span class="fw-bold">@Model.Reviews.Count</span></div>
+            <div class="summary-row"><span>Wishlist Items</span><span class="fw-bold">@Model.WishlistItems.Count</span></div>
+
+            <a class="btn btn-outline-navy w-100 mt-3"
+               asp-area="Admin" asp-controller="Customers" asp-action="Index">Back to List</a>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="panel mb-3">
+            <h5 class="panel-title">Order History (@Model.Orders.Count)</h5>
+
+            @if (!Model.Orders.Any())
+            {
+                <p class="fs-small text-muted mb-0">This customer has not placed any orders yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate))
+                            {
+                                <tr>
+                                    <td class="fw-bold text-navy">@order.OrderNumber</td>
+                                    <td class="fs-small">@order.OrderDate.ToString("dd MMM yyyy")</td>
+                                    <td>@order.OrderItems.Count</td>
+                                    <td class="fw-bold">@order.TotalAmount.ToString("C")</td>
+                                    <td><span class="status-badge @StatusClass(order.Status)">@order.Status.ToString()</span></td>
+                                    <td>
+                                        <a class="btn btn-sm btn-outline-navy"
+                                           asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="panel h-100">
+                    <h5 class="panel-title">Reviews (@Model.Reviews.Count)</h5>
+
+                    @if (!Model.Reviews.Any())
+                    {
+                        <p class="fs-small text-muted mb-0">No reviews submitted.</p>
+                    }
+                    else
+                    {
+                        foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt).Take(5))
+                        {
+                            <div class="border-bottom pb-2 mb-2">
+                                <div class="review-stars">
+                                    @for (var star = 1; star <= 5; star++)
+                                    {
+                                        <i class="bi @(star <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </div>
+                                <span class="fs-small fw-semibold">@review.Product?.Name</span>
+                                <div class="fs-small text-muted">@review.Comment</div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="panel h-100">
+                    <h5 class="panel-title">Wishlist (@Model.WishlistItems.Count)</h5>
+
+                    @if (!Model.WishlistItems.Any())
+                    {
+                        <p class="fs-small text-muted mb-0">No saved products.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var item in Model.WishlistItems.OrderByDescending(w => w.CreatedAt))
+                            {
+                                <li class="border-bottom py-2 fs-small">
+                                    <span class="fw-semibold">@item.Product?.Name</span>
+                                    <div class="text-muted">
+                                        Added @item.CreatedAt.ToString("dd MMM yyyy")
+                                        @if (item.Product != null)
+                                        {
+                                            <span>&middot; @item.Product.EffectivePrice.ToString("C")</span>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

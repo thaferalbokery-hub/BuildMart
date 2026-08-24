@@ -1,0 +1,18 @@
+@model List<Category>
+
+<ul class="dropdown-menu dropdown-menu-buildmart">
+    @foreach (var category in Model)
+    {
+        <li>
+            <a class="dropdown-item" asp-controller="Categories" asp-action="Details" asp-route-id="@category.Id">
+                @category.Name
+            </a>
+        </li>
+    }
+    <li><hr class="dropdown-divider" /></li>
+    <li>
+        <a class="dropdown-item fw-semibold" asp-controller="Categories" asp-action="Index">
+            View All Categories
+        </a>
+    </li>
+</ul>

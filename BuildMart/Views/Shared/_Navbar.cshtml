@@ -1,0 +1,134 @@
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var currentUser = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
+    var isAdmin = currentUser != null && await UserManager.IsInRoleAsync(currentUser, RoleConstants.Admin);
+}
+
+<header class="site-header">
+    <div class="top-bar">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center">
+            <span class="top-bar-note">
+                <i class="bi bi-truck me-1"></i> Free delivery on orders over $1,000
+            </span>
+            <span class="top-bar-note">
+                <i class="bi bi-telephone me-1"></i> +1 (800) 555-0142
+                <span class="mx-2 d-none d-md-inline">|</span>
+                <i class="bi bi-envelope me-1 d-none d-md-inline"></i>
+                <span class="d-none d-md-inline">support@buildmart.com</span>
+            </span>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-main">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"><i class="bi bi-bricks"></i></span>
+                <span class="brand-text">Build<span class="brand-accent">Mart</span></span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Products" asp-action="Index">Products</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="categoryDropdown" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">Categories</a>
+                        @await Component.InvokeAsync("CategoryMenu")
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Brands" asp-action="Index">Brands</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="About">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Contact">Contact</a>
+                    </li>
+                </ul>
+
+                <form class="d-flex search-form" asp-controller="Products" asp-action="Search" method="get" role="search">
+                    <input class="form-control search-input" type="search" name="Keyword"
+                           placeholder="Search products, SKU or brand" aria-label="Search" />
+                    <button class="btn btn-search" type="submit"><i class="bi bi-search"></i></button>
+                </form>
+
+                <div class="nav-icons">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        @await Component.InvokeAsync("WishlistBadge")
+                        @await Component.InvokeAsync("CartSummary")
+
+                        <div class="dropdown">
+                            <a class="nav-icon-link dropdown-toggle" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i>
+                                <span class="nav-icon-label">@(currentUser?.FullName?.Split(' ')[0] ?? "Account")</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-buildmart">
+                                @if (isAdmin)
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-semibold" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                            <i class="bi bi-speedometer2 me-2"></i>Admin Dashboard
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                }
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                        <i class="bi bi-person me-2"></i>My Account
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Orders" asp-action="Index">
+                                        <i class="bi bi-box-seam me-2"></i>My Orders
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Wishlist" asp-action="Index">
+                                        <i class="bi bi-heart me-2"></i>My Wishlist
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Reviews" asp-action="Index">
+                                        <i class="bi bi-star me-2"></i>My Reviews
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">
+                                        <i class="bi bi-shield-lock me-2"></i>Change Password
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="px-3 py-1">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                            <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-light btn-sm me-2" asp-controller="Account" asp-action="Login">Sign In</a>
+                        <a class="btn btn-accent btn-sm" asp-controller="Account" asp-action="Register">Register</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>

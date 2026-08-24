@@ -1,0 +1,101 @@
+@model Brand
+
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["ActiveMenu"] = "Brands";
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="panel">
+            <h5 class="panel-title">Brand Details</h5>
+
+            <div class="brand-logo mx-auto mb-3" style="width: 90px; height: 90px;">
+                @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                {
+                    <img src="@Model.LogoUrl" alt="@Model.Name" onerror="this.style.display='none';" />
+                }
+                else
+                {
+                    <i class="bi bi-award"></i>
+                }
+            </div>
+
+            <div class="summary-row"><span>Name</span><span class="fw-bold text-navy">@Model.Name</span></div>
+            <div class="summary-row"><span>Products</span><span class="fw-bold">@ViewBag.ProductCount</span></div>
+            <div class="summary-row">
+                <span>Status</span>
+                <span class="status-badge @(Model.IsActive ? "status-delivered" : "status-cancelled")">
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </span>
+            </div>
+            <div class="summary-row"><span>Created</span><span>@Model.CreatedAt.ToString("dd MMM yyyy")</span></div>
+
+            <p class="fs-small text-muted mt-3">@Model.Description</p>
+
+            <a class="btn btn-accent w-100 mb-2"
+               asp-area="Admin" asp-controller="Brands" asp-action="Edit" asp-route-id="@Model.Id">
+                <i class="bi bi-pencil me-1"></i>Edit Brand
+            </a>
+            <a class="btn btn-outline-navy w-100"
+               asp-area="Admin" asp-controller="Brands" asp-action="Index">Back to List</a>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="panel">
+            <h5 class="panel-title">Products from @Model.Name (@Model.Products.Count)</h5>
+
+            @if (!Model.Products.Any())
+            {
+                <p class="fs-small text-muted mb-0">No products have been assigned to this brand yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.Products.OrderBy(p => p.Name))
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">@product.Name</span>
+                                        <div class="fs-small text-muted">@product.SKU</div>
+                                    </td>
+                                    <td class="fs-small">@product.Category?.Name</td>
+                                    <td class="fw-bold">@product.EffectivePrice.ToString("C")</td>
+                                    <td>
+                                        <span class="@(product.StockQuantity <= 0 ? "stock-out" : product.StockQuantity <= 10 ? "stock-low" : "stock-in") fw-bold">
+                                            @product.StockQuantity @product.Unit.ToString()
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge @(product.IsActive ? "status-delivered" : "status-cancelled")">
+                                            @(product.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a class="btn btn-sm btn-outline-navy"
+                                           asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,198 @@
+@model ProductReportViewModel
+@using BuildMart.Areas.Admin.Models
+
+@{
+    ViewData["Title"] = "Product Report";
+    ViewData["ActiveMenu"] = "Reports";
+    var maxSold = Model.BestSellers.Any() ? Model.BestSellers.Max(b => b.QuantitySold) : 0;
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Products", Value = Model.TotalProducts.ToString(), Icon = "bi-box-seam", Variant = "navy" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Active Products", Value = Model.ActiveProducts.ToString(), Icon = "bi-check-circle", Variant = "success" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Inventory Value", Value = Model.InventoryValue.ToString("C0"), Icon = "bi-cash-stack", Variant = "accent" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Stock Alerts", Value = (Model.LowStock.Count + Model.OutOfStock.Count).ToString(), Icon = "bi-exclamation-triangle", Variant = "warning", Note = $"{Model.LowStock.Count} low, {Model.OutOfStock.Count} out" })" />
+    </div>
+</div>
+
+<div class="panel mb-3">
+    <h5 class="panel-title">Best Selling Products</h5>
+
+    @if (!Model.BestSellers.Any())
+    {
+        <p class="fs-small text-muted mb-0">No products have been sold yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Quantity Sold</th>
+                        <th style="width: 220px;">Share</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var rank = 1;
+                    }
+                    @foreach (var row in Model.BestSellers)
+                    {
+                        var percent = maxSold > 0 ? (int)(row.QuantitySold / (double)maxSold * 100) : 0;
+                        <tr>
+                            <td>@rank</td>
+                            <td>
+                                <a class="fw-semibold text-navy"
+                                   asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@row.ProductId">
+                                    @row.ProductName
+                                </a>
+                            </td>
+                            <td class="fs-small">@row.CategoryName</td>
+                            <td>@row.QuantitySold @row.Unit.ToString()</td>
+                            <td>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width: @percent%;"></div>
+                                </div>
+                            </td>
+                            <td class="fw-bold">@row.Revenue.ToString("C")</td>
+                        </tr>
+                        rank++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <h5 class="panel-title">Most Viewed Products</h5>
+
+            @if (!Model.MostViewed.Any())
+            {
+                <p class="fs-small text-muted mb-0">No product views recorded yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.MostViewed)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">@product.Name</span>
+                                        <div class="fs-small text-muted">@product.SKU</div>
+                                    </td>
+                                    <td class="fs-small">@product.CategoryName</td>
+                                    <td class="fw-bold">@product.EffectivePrice.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <h5 class="panel-title text-warning">Low Stock Products (@Model.LowStock.Count)</h5>
+
+            @if (!Model.LowStock.Any())
+            {
+                <p class="fs-small text-muted mb-3">All products have healthy stock levels.</p>
+            }
+            else
+            {
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Stock</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.LowStock)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">@product.Name</span>
+                                        <div class="fs-small text-muted">@product.SKU</div>
+                                    </td>
+                                    <td><span class="stock-low fw-bold">@product.StockQuantity @product.Unit.ToString()</span></td>
+                                    <td>
+                                        <a class="btn btn-sm btn-accent"
+                                           asp-area="Admin" asp-controller="Inventory" asp-action="UpdateStock" asp-route-id="@product.Id">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <h5 class="panel-title text-danger">Out of Stock Products (@Model.OutOfStock.Count)</h5>
+
+            @if (!Model.OutOfStock.Any())
+            {
+                <p class="fs-small text-muted mb-0">No products are out of stock.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.OutOfStock)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">@product.Name</span>
+                                        <div class="fs-small text-muted">@product.SKU</div>
+                                    </td>
+                                    <td class="fs-small">@product.CategoryName</td>
+                                    <td>
+                                        <a class="btn btn-sm btn-accent"
+                                           asp-area="Admin" asp-controller="Inventory" asp-action="UpdateStock" asp-route-id="@product.Id">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

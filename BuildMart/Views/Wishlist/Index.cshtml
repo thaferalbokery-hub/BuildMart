@@ -1,0 +1,105 @@
+@model List<WishlistItemViewModel>
+
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>My Wishlist</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Wishlist</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">@ViewBag.WishlistCount saved product(s)</span>
+    </div>
+</div>
+
+<div class="container">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-heart"></i>
+            <h5>Your wishlist is empty</h5>
+            <p>Save products you plan to order later and find them here at any time.</p>
+            <a class="btn btn-accent" asp-controller="Products" asp-action="Index">Browse Products</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="panel h-100">
+                        <div class="d-flex gap-3">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img class="thumb-sm" style="width: 64px; height: 64px;" src="@item.ImageUrl" alt="@item.ProductName"
+                                     onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\' style=\'width:64px;height:64px;\'><i class=\'bi bi-box-seam\'></i></span>';" />
+                            }
+                            else
+                            {
+                                <span class="thumb-sm-placeholder" style="width: 64px; height: 64px;">
+                                    <i class="bi bi-box-seam"></i>
+                                </span>
+                            }
+                            <div class="min-w-0">
+                                <a class="fw-bold text-navy"
+                                   asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                                    @item.ProductName
+                                </a>
+                                <div class="fs-small text-muted">@item.CategoryName &middot; @item.BrandName</div>
+                                <div class="mt-1">
+                                    <span class="price-current">@item.EffectivePrice.ToString("C")</span>
+                                    <span class="price-unit">/ @item.Unit.ToString()</span>
+                                </div>
+                                <div class="fs-small @(item.StockQuantity <= 0 ? "stock-out" : item.StockQuantity <= 10 ? "stock-low" : "stock-in") fw-bold">
+                                    @(item.StockQuantity <= 0 ? "Out of Stock" : item.StockQuantity <= 10 ? "Low Stock" : "In Stock")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-3">
+                            @if (item.StockQuantity > 0)
+                            {
+                                <form asp-controller="Wishlist" asp-action="MoveToCart" method="post" class="flex-grow-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="wishlistId" value="@item.WishlistId" />
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-accent btn-sm w-100">
+                                        <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary btn-sm flex-grow-1" disabled>
+                                    Out of Stock
+                                </button>
+                            }
+
+                            <a class="btn btn-outline-navy btn-sm"
+                               asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+                               title="View product details">
+                                <i class="bi bi-eye"></i>
+                            </a>
+
+                            <form asp-controller="Wishlist" asp-action="Remove" method="post"
+                                  data-confirm="Remove this product from your wishlist?">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="wishlistId" value="@item.WishlistId" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

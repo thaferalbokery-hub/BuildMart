@@ -1,0 +1,140 @@
+@model CartViewModel
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>Shopping Cart</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Shopping Cart</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">@ViewBag.ItemCount item(s) in your cart</span>
+    </div>
+</div>
+
+<div class="container">
+    @if (!Model.Items.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-cart-x"></i>
+            <h5>Your shopping cart is empty</h5>
+            <p>Browse our catalogue and add the materials you need for your project.</p>
+            <a class="btn btn-accent" asp-controller="Products" asp-action="Index">Start Shopping</a>
+        </div>
+    }
+    else
+    {
+        @if (Model.HasStockIssue)
+        {
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                Some items exceed the available stock. Please reduce those quantities before checkout.
+            </div>
+        }
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="table-wrapper">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Unit Price</th>
+                                    <th style="width: 170px;">Quantity</th>
+                                    <th>Line Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                                {
+                                                    <img class="thumb-sm" src="@item.ImageUrl" alt="@item.ProductName"
+                                                         onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\'><i class=\'bi bi-box-seam\'></i></span>';" />
+                                                }
+                                                else
+                                                {
+                                                    <span class="thumb-sm-placeholder"><i class="bi bi-box-seam"></i></span>
+                                                }
+                                                <div>
+                                                    <a class="fw-bold text-navy"
+                                                       asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                                                        @item.ProductName
+                                                    </a>
+                                                    <div class="fs-small text-muted">
+                                                        @item.CategoryName &middot; @item.Unit.ToString()
+                                                    </div>
+                                                    @if (item.Quantity > item.StockQuantity)
+                                                    {
+                                                        <div class="fs-small stock-out fw-bold">
+                                                            Only @item.StockQuantity available
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@item.UnitPrice.ToString("C")</td>
+                                        <td>
+                                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                <input class="form-control form-control-sm text-center" type="number"
+                                                       name="quantity" value="@item.Quantity" min="1" max="@item.StockQuantity" />
+                                                <button type="submit" class="btn btn-sm btn-outline-navy" title="Update quantity">
+                                                    <i class="bi bi-arrow-repeat"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td class="fw-bold text-navy">@item.LineTotal.ToString("C")</td>
+                                        <td>
+                                            <form asp-controller="Cart" asp-action="Remove" method="post"
+                                                  data-confirm="Remove this item from your cart?">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove item">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-outline-navy" asp-controller="Products" asp-action="Index">
+                        <i class="bi bi-arrow-left me-1"></i>Continue Shopping
+                    </a>
+                    <form asp-controller="Cart" asp-action="Clear" method="post"
+                          data-confirm="Clear all items from your cart?">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-x-circle me-1"></i>Clear Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <partial name="_CartSummary" model="Model" />
+
+                <a class="btn btn-accent w-100 mt-3 @(Model.HasStockIssue ? "disabled" : "")"
+                   asp-controller="Cart" asp-action="Checkout">
+                    <i class="bi bi-credit-card me-1"></i>Proceed to Checkout
+                </a>
+            </div>
+        </div>
+    }
+</div>

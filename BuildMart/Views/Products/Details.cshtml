@@ -1,0 +1,301 @@
+@model ProductDetailsViewModel
+@inject SignInManager<ApplicationUser> SignInManager
+
+@{
+    var product = Model.Product;
+    var tags = product.ProductTags.Select(pt => pt.Tag).Where(t => t != null).ToList();
+    var gallery = product.ProductImages.OrderByDescending(i => i.IsPrimary).ToList();
+    var stockLabel = product.StockQuantity <= 0 ? "Out of Stock"
+        : product.StockQuantity <= 10 ? "Low Stock" : "In Stock";
+    var stockClass = product.StockQuantity <= 0 ? "stock-out"
+        : product.StockQuantity <= 10 ? "stock-low" : "stock-in";
+}
+
+<div class="page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index">Products</a></li>
+                <li class="breadcrumb-item">
+                    <a asp-controller="Categories" asp-action="Details" asp-route-id="@product.CategoryId">@ViewBag.CategoryName</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">@product.Name</li>
+            </ol>
+        </nav>
+        <h1>@product.Name</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        @* --------------------- Gallery --------------------- *@
+        <div class="col-lg-5">
+            <div class="panel">
+                <div class="product-thumb mb-3" style="height: 300px; border-radius: 8px;">
+                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                    {
+                        <img id="mainProductImage" src="@product.ImageUrl" alt="@product.Name"
+                             onerror="this.style.display='none';" />
+                    }
+                    else
+                    {
+                        <span class="thumb-placeholder"><i class="bi bi-box-seam"></i></span>
+                    }
+                </div>
+
+                @if (gallery.Count > 1)
+                {
+                    <div class="gallery-grid">
+                        @foreach (var image in gallery)
+                        {
+                            <div class="gallery-item @(image.IsPrimary ? "is-primary" : "")">
+                                <img class="gallery-thumb" src="@image.ImageUrl" alt="@product.Name"
+                                     onclick="document.getElementById('mainProductImage').src=this.src;"
+                                     onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'gallery-thumb-placeholder\'><i class=\'bi bi-image\'></i></div>';" />
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* --------------------- Purchase panel --------------------- *@
+        <div class="col-lg-7">
+            <div class="panel">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="status-badge status-confirmed">@ViewBag.CategoryName</span>
+                    <span class="status-badge status-processing">@ViewBag.BrandName</span>
+                    @if (product.IsFeatured)
+                    {
+                        <span class="status-badge status-delivered">Featured</span>
+                    }
+                </div>
+
+                <h2 class="h4 mb-1">@product.Name</h2>
+                <p class="fs-small text-muted mb-2">SKU: @product.SKU</p>
+
+                @if (Model.ReviewCount > 0)
+                {
+                    <div class="product-rating mb-2">
+                        @for (var star = 1; star <= 5; star++)
+                        {
+                            <i class="bi @(star <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                        <span class="rating-count">@Model.AverageRating.ToString("0.0") from @Model.ReviewCount review(s)</span>
+                    </div>
+                }
+
+                <div class="product-price mb-3">
+                    @if (product.HasDiscount)
+                    {
+                        <span class="price-current fs-3">@product.EffectivePrice.ToString("C")</span>
+                        <span class="price-old">@product.Price.ToString("C")</span>
+                        <span class="status-badge status-cancelled ms-2">Save @product.DiscountPercentage%</span>
+                    }
+                    else
+                    {
+                        <span class="price-current fs-3">@product.Price.ToString("C")</span>
+                    }
+                    <span class="price-unit">per @product.Unit.ToString()</span>
+                </div>
+
+                <div class="row g-2 fs-small mb-3">
+                    <div class="col-sm-6">
+                        <strong>Availability:</strong>
+                        <span class="@stockClass fw-bold">@stockLabel</span>
+                        @if (product.StockQuantity > 0)
+                        {
+                            <span class="text-muted">(@product.StockQuantity @product.Unit)</span>
+                        }
+                    </div>
+                    <div class="col-sm-6"><strong>Unit:</strong> @product.Unit.ToString()</div>
+                    @if (product.Weight.HasValue)
+                    {
+                        <div class="col-sm-6"><strong>Weight:</strong> @product.Weight.Value.ToString("0.##") kg</div>
+                    }
+                    <div class="col-sm-6"><strong>Brand:</strong> @ViewBag.BrandName</div>
+                </div>
+
+                @if (tags.Any())
+                {
+                    <div class="mb-3">
+                        @foreach (var tag in tags)
+                        {
+                            <span class="badge bg-secondary me-1">@tag.Name</span>
+                        }
+                    </div>
+                }
+
+                <p>@product.Description</p>
+
+                <hr />
+
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <div class="row g-3 align-items-end">
+                        <div class="col-sm-8">
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="row g-2 align-items-end">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <div class="col-6">
+                                    <label class="form-label" for="quantityInput">Quantity</label>
+                                    <div class="input-group">
+                                        <button class="btn btn-outline-navy" type="button" data-qty-step="-1" data-target="quantityInput">-</button>
+                                        <input class="form-control text-center" id="quantityInput" type="number" name="quantity"
+                                               value="1" min="1" max="@(product.StockQuantity > 0 ? product.StockQuantity : 1)"
+                                               disabled="@(product.StockQuantity <= 0)" />
+                                        <button class="btn btn-outline-navy" type="button" data-qty-step="1" data-target="quantityInput">+</button>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    @if (product.StockQuantity > 0)
+                                    {
+                                        <button type="submit" class="btn btn-accent w-100">
+                                            <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-secondary w-100" disabled>Out of Stock</button>
+                                    }
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-sm-4">
+                            @if (Model.IsInWishlist)
+                            {
+                                <form asp-controller="Wishlist" asp-action="RemoveByProduct" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                    <button type="submit" class="btn btn-outline-danger w-100">
+                                        <i class="bi bi-heart-fill me-1"></i>Saved
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-controller="Wishlist" asp-action="Add" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                    <button type="submit" class="btn btn-outline-navy w-100">
+                                        <i class="bi bi-heart me-1"></i>Wishlist
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Sign in</a>
+                        or <a asp-controller="Account" asp-action="Register">create an account</a>
+                        to add this product to your cart or wishlist.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* --------------------- Reviews --------------------- *@
+    <div class="row g-4 mt-1">
+        <div class="col-lg-7">
+            <div class="panel">
+                <h5 class="panel-title">Customer Reviews (@Model.ReviewCount)</h5>
+
+                @if (!Model.ApprovedReviews.Any())
+                {
+                    <p class="text-muted fs-small mb-0">
+                        There are no approved reviews for this product yet.
+                    </p>
+                }
+                else
+                {
+                    foreach (var review in Model.ApprovedReviews)
+                    {
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="review-stars">
+                                        @for (var star = 1; star <= 5; star++)
+                                        {
+                                            <i class="bi @(star <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                        }
+                                    </div>
+                                    <strong class="text-navy">@review.ApplicationUser?.FullName</strong>
+                                </div>
+                                <span class="fs-small text-muted">@review.CreatedAt.ToString("dd MMM yyyy")</span>
+                            </div>
+                            <p class="mb-0 mt-2 fs-small">@review.Comment</p>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            @if (Model.CanReview)
+            {
+                <div class="panel">
+                    <h5 class="panel-title">Write a Review</h5>
+                    <form asp-controller="Products" asp-action="AddReview" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@product.Id" />
+
+                        <label class="form-label">Your Rating</label>
+                        <div class="rating-input mb-3">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <input type="radio" name="rating" id="star@star" value="@star" checked="@(star == 5)" />
+                                <label for="star@star" data-value="@star"><i class="bi bi-star-fill"></i></label>
+                            }
+                        </div>
+
+                        <label class="form-label" for="commentBox">Your Review</label>
+                        <textarea class="form-control mb-3" id="commentBox" name="comment" rows="4"
+                                  minlength="5" maxlength="1000" required
+                                  placeholder="Describe how this material performed on your project"></textarea>
+
+                        <button type="submit" class="btn btn-accent w-100">
+                            <i class="bi bi-send me-1"></i>Submit Review
+                        </button>
+                        <p class="fs-small text-muted mt-2 mb-0">
+                            Reviews are published after moderation by our team.
+                        </p>
+                    </form>
+                </div>
+            }
+            else if (SignInManager.IsSignedIn(User))
+            {
+                <div class="panel">
+                    <h5 class="panel-title">Write a Review</h5>
+                    <p class="fs-small text-muted mb-0">
+                        Only customers who have purchased this product and have not reviewed it yet can
+                        submit a review.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+
+    @* --------------------- Related products --------------------- *@
+    @if (Model.RelatedProducts.Any())
+    {
+        <div class="section-header mt-5">
+            <span class="section-eyebrow">You Might Also Need</span>
+            <h2 class="section-title">Related Products</h2>
+        </div>
+        <div class="row g-3 mb-5">
+            @foreach (var related in Model.RelatedProducts)
+            {
+                <div class="col-6 col-lg-3">
+                    <partial name="_ProductCard" model="related" />
+                </div>
+            }
+        </div>
+    }
+</div>

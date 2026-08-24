@@ -1,0 +1,219 @@
+@model DashboardViewModel
+@using BuildMart.Areas.Admin.Models
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    ViewData["ActiveMenu"] = "Dashboard";
+
+    var maxTrend = Model.SalesTrend.Any() ? Model.SalesTrend.Max(s => s.Total) : 0m;
+
+    string StatusClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "status-pending",
+        OrderStatus.Confirmed => "status-confirmed",
+        OrderStatus.Processing => "status-processing",
+        OrderStatus.Shipped => "status-shipped",
+        OrderStatus.Delivered => "status-delivered",
+        _ => "status-cancelled"
+    };
+}
+
+<p class="fs-small text-muted mb-3">
+    <i class="bi bi-clock-history me-1"></i>Data generated at @ViewBag.GeneratedAt directly from the database.
+</p>
+
+@* ---------------------- Summary cards (partial view reuse) ---------------------- *@
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Products", Value = Model.TotalProducts.ToString(), Icon = "bi-box-seam", Variant = "navy", Note = $"{Model.TotalCategories} categories, {Model.TotalBrands} brands" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Customers", Value = Model.TotalCustomers.ToString(), Icon = "bi-people", Variant = "accent", Note = "Accounts in the Customer role" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Orders", Value = Model.TotalOrders.ToString(), Icon = "bi-receipt", Variant = "success", Note = $"{Model.PendingOrders} pending" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Sales", Value = Model.TotalSales.ToString("C0"), Icon = "bi-cash-coin", Variant = "success", Note = "Excludes cancelled orders" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Pending Orders", Value = Model.PendingOrders.ToString(), Icon = "bi-hourglass-split", Variant = "warning", Note = "Awaiting confirmation" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Low Stock Products", Value = Model.LowStockProducts.ToString(), Icon = "bi-exclamation-triangle", Variant = "warning", Note = "10 units or fewer" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Out of Stock", Value = Model.OutOfStockProducts.ToString(), Icon = "bi-x-octagon", Variant = "danger", Note = "Require restocking" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Pending Reviews", Value = Model.PendingReviews.ToString(), Icon = "bi-star-half", Variant = "accent", Note = "Waiting for moderation" })" />
+    </div>
+</div>
+
+<div class="row g-3">
+    @* ---------------------- Sales trend chart ---------------------- *@
+    <div class="col-xl-8">
+        <div class="panel h-100">
+            <h5 class="panel-title">Sales Trend (Last 14 Days)</h5>
+
+            @if (!Model.SalesTrend.Any())
+            {
+                <p class="fs-small text-muted mb-0">No orders were placed in the last 14 days.</p>
+            }
+            else
+            {
+                <div class="bar-chart">
+                    @foreach (var point in Model.SalesTrend)
+                    {
+                        var height = maxTrend > 0 ? (int)(point.Total / maxTrend * 100) : 0;
+                        <div class="bar-column" title="@point.Date.ToString("dd MMM"): @point.Total.ToString("C")">
+                            <div class="bar-fill" style="height: @height%;"></div>
+                            <span class="bar-label">@point.Date.ToString("dd/MM")</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @* ---------------------- Orders by status ---------------------- *@
+    <div class="col-xl-4">
+        <div class="panel h-100">
+            <h5 class="panel-title">Orders by Status</h5>
+
+            @{
+                var totalStatusCount = Model.OrdersByStatus.Sum(s => s.Count);
+            }
+
+            @if (totalStatusCount == 0)
+            {
+                <p class="fs-small text-muted mb-0">No orders in the database yet.</p>
+            }
+            else
+            {
+                foreach (var status in Model.OrdersByStatus.OrderBy(s => s.Status))
+                {
+                    var percent = totalStatusCount > 0 ? (int)(status.Count / (double)totalStatusCount * 100) : 0;
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between fs-small mb-1">
+                            <span class="fw-semibold">@status.Status.ToString()</span>
+                            <span class="text-muted">@status.Count order(s) &middot; @status.Total.ToString("C0")</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: @percent%;"></div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    @* ---------------------- Recent orders ---------------------- *@
+    <div class="col-xl-7">
+        <div class="panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Orders</h5>
+                <a class="btn btn-sm btn-outline-navy" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+                    View All
+                </a>
+            </div>
+
+            @if (!Model.RecentOrders.Any())
+            {
+                <p class="fs-small text-muted mb-0">No orders have been placed yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="fw-bold text-navy">@order.OrderNumber</span>
+                                        <div class="fs-small text-muted">@order.OrderDate.ToString("dd MMM yyyy")</div>
+                                    </td>
+                                    <td>
+                                        <div class="fs-small">@order.CustomerName</div>
+                                        <span class="fs-small text-muted">@order.CustomerEmail</span>
+                                    </td>
+                                    <td class="fw-bold">@order.TotalAmount.ToString("C")</td>
+                                    <td><span class="status-badge @StatusClass(order.Status)">@order.Status.ToString()</span></td>
+                                    <td>
+                                        <a class="btn btn-sm btn-outline-navy"
+                                           asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    @* ---------------------- Low stock list ---------------------- *@
+    <div class="col-xl-5">
+        <div class="panel h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Stock Alerts</h5>
+                <a class="btn btn-sm btn-outline-navy" asp-area="Admin" asp-controller="Inventory" asp-action="Index">
+                    Manage Inventory
+                </a>
+            </div>
+
+            @if (!Model.LowStockList.Any())
+            {
+                <p class="fs-small text-muted mb-0">All products currently have healthy stock levels.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Stock</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.LowStockList)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">@product.Name</span>
+                                        <div class="fs-small text-muted">@product.SKU &middot; @product.CategoryName</div>
+                                    </td>
+                                    <td>
+                                        <span class="@(product.StockQuantity <= 0 ? "stock-out" : "stock-low") fw-bold">
+                                            @product.StockQuantity @product.Unit.ToString()
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a class="btn btn-sm btn-accent"
+                                           asp-area="Admin" asp-controller="Inventory" asp-action="UpdateStock" asp-route-id="@product.Id">
+                                            Restock
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

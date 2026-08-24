@@ -1,0 +1,67 @@
+@model BrandFormViewModel
+
+@{
+    ViewData["Title"] = $"Edit {Model.Name}";
+    ViewData["ActiveMenu"] = "Brands";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="panel">
+            <h5 class="panel-title">Edit Brand</h5>
+
+            <form asp-area="Admin" asp-controller="Brands" asp-action="Edit" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ExistingLogoUrl" />
+
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Name"></label>
+                    <input class="form-control" asp-for="Name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Description"></label>
+                    <textarea class="form-control" asp-for="Description" rows="4"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.ExistingLogoUrl))
+                {
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img class="thumb-sm" style="width: 80px; height: 80px; object-fit: contain;"
+                             src="@Model.ExistingLogoUrl" alt="@Model.Name"
+                             onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\' style=\'width:80px;height:80px;\'><i class=\'bi bi-award\'></i></span>';" />
+                        <div class="fs-small text-muted">
+                            Current brand logo. Uploading a new file replaces it and deletes the old
+                            file from server storage.
+                        </div>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label" asp-for="LogoFile">Replace Logo</label>
+                    <input class="form-control" asp-for="LogoFile" type="file" accept="image/*" />
+                    <span asp-validation-for="LogoFile" class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" asp-for="IsActive" />
+                    <label class="form-check-label" asp-for="IsActive"></label>
+                </div>
+
+                <div class="summary-row mb-3">
+                    <span>Products from this brand</span>
+                    <span class="fw-bold">@Model.ProductCount</span>
+                </div>
+
+                <button type="submit" class="btn btn-accent">
+                    <i class="bi bi-check2 me-1"></i>Save Changes
+                </button>
+                <a class="btn btn-outline-navy" asp-area="Admin" asp-controller="Brands" asp-action="Index">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

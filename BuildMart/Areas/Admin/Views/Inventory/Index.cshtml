@@ -1,0 +1,158 @@
+@model InventoryViewModel
+@using BuildMart.Areas.Admin.Models
+
+@{
+    ViewData["Title"] = "Inventory Management";
+    ViewData["ActiveMenu"] = "Inventory";
+    var statuses = Enum.GetValues(typeof(StockStatus)).Cast<StockStatus>().ToList();
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "In Stock", Value = Model.InStockCount.ToString(), Icon = "bi-check-circle", Variant = "success", Note = "More than 10 units" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Low Stock", Value = Model.LowStockCount.ToString(), Icon = "bi-exclamation-triangle", Variant = "warning", Note = "10 units or fewer" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Out of Stock", Value = Model.OutOfStockCount.ToString(), Icon = "bi-x-octagon", Variant = "danger", Note = "Require restocking" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Inventory Value", Value = Model.TotalInventoryValue.ToString("C0"), Icon = "bi-cash-stack", Variant = "navy", Note = "Stock quantity x price" })" />
+    </div>
+</div>
+
+<div class="panel mb-3">
+    <form asp-area="Admin" asp-controller="Inventory" asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Search</label>
+            <input class="form-control" name="keyword" value="@Model.Keyword"
+                   placeholder="Product name, SKU, category or brand" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Stock Status</label>
+            <select class="form-select" name="status">
+                <option value="">All stock levels</option>
+                @foreach (var status in statuses)
+                {
+                    <option value="@status" selected="@(Model.StatusFilter == status)">@status.ToString()</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-accent flex-grow-1">
+                <i class="bi bi-funnel me-1"></i>Filter
+            </button>
+            <a class="btn btn-outline-navy" asp-area="Admin" asp-controller="Inventory" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+@if (!Model.Rows.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-clipboard-data"></i>
+        <h5>No products match the current filter</h5>
+        <p>Adjust the search keyword or stock level filter and try again.</p>
+        <a class="btn btn-accent" asp-area="Admin" asp-controller="Inventory" asp-action="Index">Show All Products</a>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-sm btn-outline-warning"
+           asp-area="Admin" asp-controller="Inventory" asp-action="Index"
+           asp-route-status="@StockStatus.LowStock">
+            <i class="bi bi-exclamation-triangle me-1"></i>Low Stock Only
+        </a>
+        <a class="btn btn-sm btn-outline-danger"
+           asp-area="Admin" asp-controller="Inventory" asp-action="Index"
+           asp-route-status="@StockStatus.OutOfStock">
+            <i class="bi bi-x-octagon me-1"></i>Out of Stock Only
+        </a>
+        <a class="btn btn-sm btn-outline-navy"
+           asp-area="Admin" asp-controller="Inventory" asp-action="Index"
+           asp-route-status="@StockStatus.InStock">
+            <i class="bi bi-check-circle me-1"></i>In Stock Only
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Image</th>
+                        <th>Product</th>
+                        <th>Category / Brand</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Stock Value</th>
+                        <th>Status</th>
+                        <th style="width: 210px;">Quick Update</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(row.ImageUrl))
+                                {
+                                    <img class="thumb-sm" src="@row.ImageUrl" alt="@row.ProductName"
+                                         onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\'><i class=\'bi bi-box-seam\'></i></span>';" />
+                                }
+                                else
+                                {
+                                    <span class="thumb-sm-placeholder"><i class="bi bi-box-seam"></i></span>
+                                }
+                            </td>
+                            <td>
+                                <span class="fw-bold text-navy">@row.ProductName</span>
+                                <div class="fs-small text-muted">SKU: @row.SKU</div>
+                            </td>
+                            <td class="fs-small">
+                                @row.CategoryName
+                                <div class="text-muted">@row.BrandName</div>
+                            </td>
+                            <td class="fw-bold">@row.Price.ToString("C")</td>
+                            <td>
+                                <span class="fw-bold @(row.StockStatus == StockStatus.OutOfStock ? "stock-out" : row.StockStatus == StockStatus.LowStock ? "stock-low" : "stock-in")">
+                                    @row.StockQuantity
+                                </span>
+                                <div class="fs-small text-muted">@row.Unit.ToString()</div>
+                            </td>
+                            <td class="fw-bold">@row.StockValue.ToString("C")</td>
+                            <td>
+                                <span class="status-badge @(row.StockStatus == StockStatus.OutOfStock ? "status-cancelled" : row.StockStatus == StockStatus.LowStock ? "status-pending" : "status-delivered")">
+                                    @row.StockStatus.ToString()
+                                </span>
+                            </td>
+                            <td>
+                                <form asp-area="Admin" asp-controller="Inventory" asp-action="QuickUpdate" method="post"
+                                      class="d-flex gap-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@row.ProductId" />
+                                    <input type="hidden" name="status" value="@Model.StatusFilter" />
+                                    <input type="hidden" name="keyword" value="@Model.Keyword" />
+                                    <input class="form-control form-control-sm" type="number" name="stockQuantity"
+                                           value="@row.StockQuantity" min="0" />
+                                    <button type="submit" class="btn btn-sm btn-accent text-nowrap">
+                                        <i class="bi bi-check2"></i>
+                                    </button>
+                                    <a class="btn btn-sm btn-outline-navy"
+                                       asp-area="Admin" asp-controller="Inventory" asp-action="UpdateStock" asp-route-id="@row.ProductId"
+                                       title="Detailed update">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

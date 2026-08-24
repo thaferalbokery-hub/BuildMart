@@ -1,0 +1,129 @@
+@model CustomerReportViewModel
+@using BuildMart.Areas.Admin.Models
+
+@{
+    ViewData["Title"] = "Customer Report";
+    ViewData["ActiveMenu"] = "Reports";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Customers", Value = Model.TotalCustomers.ToString(), Icon = "bi-people", Variant = "navy" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "New This Month", Value = Model.NewCustomersThisMonth.ToString(), Icon = "bi-person-plus", Variant = "success" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Buying Customers", Value = Model.MostActiveCustomers.Count.ToString(), Icon = "bi-cart-check", Variant = "accent", Note = "Customers with at least one order" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Top Spend", Value = (Model.HighestSpendingCustomers.Any() ? Model.HighestSpendingCustomers.First().TotalSpent.ToString("C0") : "$0"), Icon = "bi-trophy", Variant = "warning" })" />
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <h5 class="panel-title">Most Active Customers</h5>
+
+            @if (!Model.MostActiveCustomers.Any())
+            {
+                <p class="fs-small text-muted mb-0">No customer has placed an order yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Customer</th>
+                                <th>Orders</th>
+                                <th>Total Spent</th>
+                                <th>Last Order</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var activeRank = 1;
+                            }
+                            @foreach (var customer in Model.MostActiveCustomers)
+                            {
+                                <tr>
+                                    <td>@activeRank</td>
+                                    <td>
+                                        <a class="fw-semibold text-navy"
+                                           asp-area="Admin" asp-controller="Customers" asp-action="Details" asp-route-id="@customer.UserId">
+                                            @customer.FullName
+                                        </a>
+                                        <div class="fs-small text-muted">@customer.Email</div>
+                                    </td>
+                                    <td class="fw-bold">@customer.OrderCount</td>
+                                    <td>@customer.TotalSpent.ToString("C")</td>
+                                    <td class="fs-small text-muted">
+                                        @(customer.LastOrderDate.HasValue ? customer.LastOrderDate.Value.ToString("dd MMM yyyy") : "-")
+                                    </td>
+                                </tr>
+                                activeRank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="panel h-100">
+            <h5 class="panel-title">Highest Spending Customers</h5>
+
+            @if (!Model.HighestSpendingCustomers.Any())
+            {
+                <p class="fs-small text-muted mb-0">No sales have been recorded yet.</p>
+            }
+            else
+            {
+                var maxSpend = Model.HighestSpendingCustomers.Max(c => c.TotalSpent);
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Customer</th>
+                                <th>Total Spent</th>
+                                <th style="width: 140px;">Share</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var spendRank = 1;
+                            }
+                            @foreach (var customer in Model.HighestSpendingCustomers)
+                            {
+                                var percent = maxSpend > 0 ? (int)(customer.TotalSpent / maxSpend * 100) : 0;
+                                <tr>
+                                    <td>@spendRank</td>
+                                    <td>
+                                        <a class="fw-semibold text-navy"
+                                           asp-area="Admin" asp-controller="Customers" asp-action="Details" asp-route-id="@customer.UserId">
+                                            @customer.FullName
+                                        </a>
+                                        <div class="fs-small text-muted">@customer.OrderCount order(s)</div>
+                                    </td>
+                                    <td class="fw-bold">@customer.TotalSpent.ToString("C")</td>
+                                    <td>
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width: @percent%;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                spendRank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

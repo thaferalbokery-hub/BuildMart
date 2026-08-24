@@ -1,0 +1,60 @@
+<footer class="site-footer">
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <span class="brand-mark"><i class="bi bi-bricks"></i></span>
+                    <span class="brand-text">Build<span class="brand-accent">Mart</span></span>
+                </div>
+                <p class="footer-text mt-3">
+                    BuildMart supplies contractors, engineers and homeowners with dependable building
+                    materials. From foundation to finish, we deliver certified products, honest pricing
+                    and reliable service across every project stage.
+                </p>
+                <div class="footer-social">
+                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-2">
+                <h6 class="footer-heading">Shop</h6>
+                <ul class="footer-list">
+                    <li><a asp-controller="Products" asp-action="Index">All Products</a></li>
+                    <li><a asp-controller="Categories" asp-action="Index">Categories</a></li>
+                    <li><a asp-controller="Brands" asp-action="Index">Brands</a></li>
+                    <li><a asp-controller="Products" asp-action="Index" asp-route-IsFeatured="true">Featured</a></li>
+                </ul>
+            </div>
+
+            <div class="col-sm-6 col-lg-2">
+                <h6 class="footer-heading">My Account</h6>
+                <ul class="footer-list">
+                    <li><a asp-controller="Account" asp-action="Profile">Profile</a></li>
+                    <li><a asp-controller="Orders" asp-action="Index">My Orders</a></li>
+                    <li><a asp-controller="Wishlist" asp-action="Index">Wishlist</a></li>
+                    <li><a asp-controller="Cart" asp-action="Index">Shopping Cart</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-4">
+                <h6 class="footer-heading">Contact</h6>
+                <ul class="footer-contact">
+                    <li><i class="bi bi-geo-alt"></i> 1200 Industrial Parkway, Springfield, IL 62701</li>
+                    <li><i class="bi bi-telephone"></i> +1 (800) 555-0142</li>
+                    <li><i class="bi bi-envelope"></i> support@buildmart.com</li>
+                    <li><i class="bi bi-clock"></i> Monday - Saturday, 7:00 AM to 6:00 PM</li>
+                </ul>
+            </div>
+        </div>
+
+        <hr class="footer-divider" />
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <p class="footer-copy mb-0">&copy; @DateTime.Now.Year BuildMart Building Materials Store. All rights reserved.</p>
+            <p class="footer-copy mb-0">Payment methods: Cash on Delivery &middot; Bank Transfer</p>
+        </div>
+    </div>
+</footer>

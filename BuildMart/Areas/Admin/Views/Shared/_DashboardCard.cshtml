@@ -1,0 +1,13 @@
+@model BuildMart.Areas.Admin.Models.DashboardCardModel
+
+<div class="stat-card">
+    <span class="stat-icon @Model.Variant"><i class="bi @Model.Icon"></i></span>
+    <div class="min-w-0">
+        <span class="stat-value">@Model.Value</span>
+        <span class="stat-label">@Model.Label</span>
+        @if (!string.IsNullOrEmpty(Model.Note))
+        {
+            <div class="fs-small text-muted mt-1">@Model.Note</div>
+        }
+    </div>
+</div>

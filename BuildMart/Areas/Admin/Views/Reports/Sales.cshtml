@@ -1,0 +1,135 @@
+@model SalesReportViewModel
+@using BuildMart.Areas.Admin.Models
+
+@{
+    ViewData["Title"] = "Sales Report";
+    ViewData["ActiveMenu"] = "Reports";
+    var maxDaily = Model.SalesByDate.Any() ? Model.SalesByDate.Max(s => s.Total) : 0m;
+}
+
+<div class="panel mb-3">
+    <form asp-area="Admin" asp-controller="Reports" asp-action="Sales" method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" asp-for="FromDate"></label>
+            <input class="form-control" asp-for="FromDate" type="date" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" asp-for="ToDate"></label>
+            <input class="form-control" asp-for="ToDate" type="date" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-accent flex-grow-1">
+                <i class="bi bi-funnel me-1"></i>Generate Report
+            </button>
+            <a class="btn btn-outline-navy" asp-area="Admin" asp-controller="Reports" asp-action="Sales">Reset</a>
+        </div>
+    </form>
+    <p class="fs-small text-muted mt-2 mb-0">
+        Reporting period: <strong>@ViewBag.ReportPeriod</strong> (cancelled orders are excluded).
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Total Sales", Value = Model.TotalSales.ToString("C"), Icon = "bi-cash-coin", Variant = "success" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Orders", Value = Model.OrderCount.ToString(), Icon = "bi-receipt", Variant = "navy" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Average Order Value", Value = Model.AverageOrderValue.ToString("C"), Icon = "bi-graph-up", Variant = "accent" })" />
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <partial name="_DashboardCard" model="@(new DashboardCardModel { Label = "Items Sold", Value = Model.ItemsSold.ToString(), Icon = "bi-box-seam", Variant = "warning" })" />
+    </div>
+</div>
+
+<div class="panel mb-3">
+    <h5 class="panel-title">Sales by Date</h5>
+
+    @if (!Model.SalesByDate.Any())
+    {
+        <p class="fs-small text-muted mb-0">No sales were recorded in the selected period.</p>
+    }
+    else
+    {
+        <div class="bar-chart mb-4">
+            @foreach (var point in Model.SalesByDate)
+            {
+                var height = maxDaily > 0 ? (int)(point.Total / maxDaily * 100) : 0;
+                <div class="bar-column" title="@point.Date.ToString("dd MMM yyyy"): @point.Total.ToString("C")">
+                    <div class="bar-fill" style="height: @height%;"></div>
+                    <span class="bar-label">@point.Date.ToString("dd/MM")</span>
+                </div>
+            }
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Orders</th>
+                        <th>Sales</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var point in Model.SalesByDate)
+                    {
+                        <tr>
+                            <td>@point.Date.ToString("dd MMM yyyy")</td>
+                            <td>@point.OrderCount</td>
+                            <td class="fw-bold">@point.Total.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="panel">
+    <h5 class="panel-title">Sales by Product (@ViewBag.ProductLineCount)</h5>
+
+    @if (!Model.SalesByProduct.Any())
+    {
+        <p class="fs-small text-muted mb-0">No products were sold in the selected period.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Quantity Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var rank = 1;
+                    }
+                    @foreach (var row in Model.SalesByProduct)
+                    {
+                        <tr>
+                            <td>@rank</td>
+                            <td>
+                                <a class="fw-semibold text-navy"
+                                   asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@row.ProductId">
+                                    @row.ProductName
+                                </a>
+                            </td>
+                            <td class="fs-small">@row.CategoryName</td>
+                            <td>@row.QuantitySold @row.Unit.ToString()</td>
+                            <td class="fw-bold">@row.Revenue.ToString("C")</td>
+                        </tr>
+                        rank++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,45 @@
+@model StockUpdateViewModel
+
+@{
+    ViewData["Title"] = "Update Stock";
+    ViewData["ActiveMenu"] = "Inventory";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="panel">
+            <h5 class="panel-title">Update Stock Quantity</h5>
+
+            <form asp-area="Admin" asp-controller="Inventory" asp-action="UpdateStock" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+                <input type="hidden" asp-for="ProductId" />
+                <input type="hidden" asp-for="ProductName" />
+                <input type="hidden" asp-for="Unit" />
+
+                <div class="summary-row mb-3">
+                    <span>Product</span>
+                    <span class="fw-bold text-navy">@Model.ProductName</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" asp-for="StockQuantity"></label>
+                    <div class="input-group">
+                        <input class="form-control" asp-for="StockQuantity" type="number" min="0" />
+                        <span class="input-group-text">@Model.Unit.ToString()</span>
+                    </div>
+                    <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                    <p class="fs-small text-muted mt-1 mb-0">
+                        This value replaces the current stock quantity. Customers can never order more
+                        than the quantity recorded here.
+                    </p>
+                </div>
+
+                <button type="submit" class="btn btn-accent">
+                    <i class="bi bi-check2 me-1"></i>Update Stock
+                </button>
+                <a class="btn btn-outline-navy" asp-area="Admin" asp-controller="Inventory" asp-action="Index">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,91 @@
+@model List<Brand>
+
+@{
+    ViewData["Title"] = "Manage Brands";
+    ViewData["ActiveMenu"] = "Brands";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <span class="fs-small text-muted">
+        @ViewBag.BrandCount brand(s) &middot; @ViewBag.ActiveCount active
+    </span>
+    <a class="btn btn-accent" asp-area="Admin" asp-controller="Brands" asp-action="Create">
+        <i class="bi bi-plus-lg me-1"></i>Add New Brand
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-award"></i>
+        <h5>No brands yet</h5>
+        <p>Add the manufacturers and suppliers whose materials you stock.</p>
+        <a class="btn btn-accent" asp-area="Admin" asp-controller="Brands" asp-action="Create">Add Brand</a>
+    </div>
+}
+else
+{
+    <div class="table-wrapper">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">Logo</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Products</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var brand in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(brand.LogoUrl))
+                                {
+                                    <img class="thumb-sm" src="@brand.LogoUrl" alt="@brand.Name"
+                                         onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\'><i class=\'bi bi-award\'></i></span>';" />
+                                }
+                                else
+                                {
+                                    <span class="thumb-sm-placeholder"><i class="bi bi-award"></i></span>
+                                }
+                            </td>
+                            <td><span class="fw-bold text-navy">@brand.Name</span></td>
+                            <td class="fs-small text-muted">
+                                @(brand.Description != null && brand.Description.Length > 90
+                                    ? brand.Description.Substring(0, 90) + "..."
+                                    : brand.Description)
+                            </td>
+                            <td><span class="fw-bold">@brand.Products.Count</span></td>
+                            <td>
+                                <span class="status-badge @(brand.IsActive ? "status-delivered" : "status-cancelled")">
+                                    @(brand.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-navy"
+                                   asp-area="Admin" asp-controller="Brands" asp-action="Details" asp-route-id="@brand.Id"
+                                   title="Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a class="btn btn-sm btn-accent"
+                                   asp-area="Admin" asp-controller="Brands" asp-action="Edit" asp-route-id="@brand.Id"
+                                   title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a class="btn btn-sm btn-outline-danger"
+                                   asp-area="Admin" asp-controller="Brands" asp-action="Delete" asp-route-id="@brand.Id"
+                                   title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

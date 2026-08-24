@@ -1,0 +1,109 @@
+@model Order
+
+@{
+    ViewData["Title"] = $"Track Order {Model.OrderNumber}";
+
+    var flow = new[]
+    {
+        OrderStatus.Pending,
+        OrderStatus.Confirmed,
+        OrderStatus.Processing,
+        OrderStatus.Shipped,
+        OrderStatus.Delivered
+    };
+
+    var notes = new Dictionary<OrderStatus, string>
+    {
+        [OrderStatus.Pending] = "Your order was received and is waiting for confirmation by our team.",
+        [OrderStatus.Confirmed] = "Stock has been reserved and your order is approved for processing.",
+        [OrderStatus.Processing] = "Materials are being picked, weighed and packed at our yard.",
+        [OrderStatus.Shipped] = "Your order has left our warehouse and is on the way to the delivery address.",
+        [OrderStatus.Delivered] = "Materials were delivered successfully. Thank you for choosing BuildMart."
+    };
+
+    var isCancelled = Model.Status == OrderStatus.Cancelled;
+    var currentIndex = Array.IndexOf(flow, Model.Status);
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>Track Order @Model.OrderNumber</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item"><a asp-controller="Orders" asp-action="Index">My Orders</a></li>
+                <li class="breadcrumb-item">
+                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id">@Model.OrderNumber</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">Tracking</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">Current status: <strong>@ViewBag.CurrentStatus</strong></span>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel">
+                <h5 class="panel-title">Order Progress</h5>
+
+                @if (isCancelled)
+                {
+                    <div class="timeline">
+                        <div class="timeline-item cancelled">
+                            <div class="timeline-title">Order Cancelled</div>
+                            <div class="timeline-note">
+                                This order was cancelled and all reserved quantities were returned to inventory.
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="timeline">
+                        @for (var i = 0; i < flow.Length; i++)
+                        {
+                            var stage = flow[i];
+                            var cssClass = i < currentIndex ? "done" : i == currentIndex ? "current" : string.Empty;
+                            <div class="timeline-item @cssClass">
+                                <div class="timeline-title">
+                                    @stage.ToString()
+                                    @if (i == currentIndex)
+                                    {
+                                        <span class="status-badge status-processing ms-2">Current</span>
+                                    }
+                                </div>
+                                <div class="timeline-note">@notes[stage]</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="summary-card mb-3">
+                <h5 class="summary-title">Order Information</h5>
+                <div class="summary-row"><span>Order Number</span><span class="fw-bold">@Model.OrderNumber</span></div>
+                <div class="summary-row"><span>Order Date</span><span>@Model.OrderDate.ToString("dd MMM yyyy")</span></div>
+                <div class="summary-row"><span>Items</span><span>@Model.OrderItems.Count</span></div>
+                <div class="summary-row"><span>Payment Method</span><span>@Model.PaymentMethod.ToString()</span></div>
+                <div class="summary-row"><span>Payment Status</span><span>@Model.PaymentStatus.ToString()</span></div>
+                <hr />
+                <div class="summary-row summary-total"><span>Total</span><span>@Model.TotalAmount.ToString("C")</span></div>
+            </div>
+
+            <div class="summary-card">
+                <h5 class="summary-title">Delivery Address</h5>
+                <p class="fs-small mb-1"><strong>@Model.CustomerName</strong></p>
+                <p class="fs-small mb-1">@Model.PhoneNumber</p>
+                <p class="fs-small mb-0">@Model.ShippingAddress</p>
+            </div>
+
+            <a class="btn btn-outline-navy w-100 mt-3" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id">
+                View Full Order Details
+            </a>
+        </div>
+    </div>
+</div>

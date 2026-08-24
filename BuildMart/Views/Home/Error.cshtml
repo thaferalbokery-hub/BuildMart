@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Something Went Wrong";
+}
+
+<div class="container">
+    <div class="empty-state my-5">
+        <i class="bi bi-exclamation-octagon"></i>
+        <h5>An unexpected error occurred</h5>
+        <p>
+            We could not complete your last request. Please try again, and if the problem continues
+            contact our support team quoting the reference below.
+        </p>
+        <p class="fs-small text-muted">Reference: @ViewBag.RequestId</p>
+        <a class="btn btn-accent" asp-controller="Home" asp-action="Index">Return to Home</a>
+    </div>
+</div>

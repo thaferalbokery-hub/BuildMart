@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Reports";
+    ViewData["ActiveMenu"] = "Reports";
+}
+
+<p class="fs-small text-muted mb-3">
+    Every report below is generated with LINQ aggregate queries executed directly against the
+    BuildMart database. No figure on these pages is hard-coded.
+</p>
+
+<div class="row g-3">
+    <div class="col-md-6 col-xl-3">
+        <div class="panel h-100 text-center">
+            <span class="stat-icon success mx-auto mb-3"><i class="bi bi-cash-coin"></i></span>
+            <h5>Sales Report</h5>
+            <p class="fs-small text-muted">
+                Total sales, order count, average order value, items sold, daily sales trend and
+                revenue per product for any date range.
+            </p>
+            <a class="btn btn-accent w-100" asp-area="Admin" asp-controller="Reports" asp-action="Sales">
+                Open Sales Report
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="panel h-100 text-center">
+            <span class="stat-icon navy mx-auto mb-3"><i class="bi bi-box-seam"></i></span>
+            <h5>Product Report</h5>
+            <p class="fs-small text-muted">
+                Best sellers by quantity, most viewed products, low stock and out of stock lists,
+                plus total inventory value.
+            </p>
+            <a class="btn btn-accent w-100" asp-area="Admin" asp-controller="Reports" asp-action="Products">
+                Open Product Report
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="panel h-100 text-center">
+            <span class="stat-icon accent mx-auto mb-3"><i class="bi bi-people"></i></span>
+            <h5>Customer Report</h5>
+            <p class="fs-small text-muted">
+                Total customers, new registrations this month, most active buyers and highest
+                spending accounts.
+            </p>
+            <a class="btn btn-accent w-100" asp-area="Admin" asp-controller="Reports" asp-action="Customers">
+                Open Customer Report
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="panel h-100 text-center">
+            <span class="stat-icon warning mx-auto mb-3"><i class="bi bi-receipt"></i></span>
+            <h5>Order Report</h5>
+            <p class="fs-small text-muted">
+                Order counts and values grouped by status, with a filterable list of every order in
+                the system.
+            </p>
+            <a class="btn btn-accent w-100" asp-area="Admin" asp-controller="Reports" asp-action="Orders">
+                Open Order Report
+            </a>
+        </div>
+    </div>
+</div>

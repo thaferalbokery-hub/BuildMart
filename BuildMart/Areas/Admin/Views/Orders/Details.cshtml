@@ -1,0 +1,144 @@
+@model Order
+
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    ViewData["ActiveMenu"] = "Orders";
+    var statuses = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>().ToList();
+    var paymentStatuses = Enum.GetValues(typeof(PaymentStatus)).Cast<PaymentStatus>().ToList();
+
+    string StatusClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "status-pending",
+        OrderStatus.Confirmed => "status-confirmed",
+        OrderStatus.Processing => "status-processing",
+        OrderStatus.Shipped => "status-shipped",
+        OrderStatus.Delivered => "status-delivered",
+        _ => "status-cancelled"
+    };
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="panel mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
+                <div>
+                    <h5 class="mb-1">@Model.OrderNumber</h5>
+                    <span class="fs-small text-muted">Placed on @Model.OrderDate.ToString("dd MMM yyyy HH:mm")</span>
+                </div>
+                <span class="status-badge @StatusClass(Model.Status)">@Model.Status.ToString()</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="fw-bold text-navy"
+                                       asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                                        @item.ProductName
+                                    </a>
+                                    <div class="fs-small text-muted">
+                                        @item.Product?.Category?.Name &middot; @item.Product?.SKU
+                                    </div>
+                                </td>
+                                <td>@item.UnitPrice.ToString("C")</td>
+                                <td>@item.Quantity @(item.Product != null ? item.Product.Unit.ToString() : "")</td>
+                                <td class="fw-bold">@item.TotalPrice.ToString("C")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">Order Total</th>
+                            <th class="text-navy">@Model.TotalAmount.ToString("C")</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="panel">
+                <h5 class="panel-title">Customer Notes</h5>
+                <p class="fs-small mb-0">@Model.Notes</p>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="panel mb-3">
+            <h5 class="panel-title">Update Order Status</h5>
+
+            <form asp-area="Admin" asp-controller="Orders" asp-action="UpdateStatus" method="post" class="mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select class="form-select mb-2" name="status">
+                    @foreach (var status in statuses)
+                    {
+                        <option value="@status" selected="@(Model.Status == status)">@status.ToString()</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-accent w-100">
+                    <i class="bi bi-arrow-repeat me-1"></i>Update Status
+                </button>
+            </form>
+
+            <p class="fs-small text-muted mb-0">
+                Cancelling an order returns all reserved quantities to inventory automatically.
+            </p>
+        </div>
+
+        <div class="panel mb-3">
+            <h5 class="panel-title">Payment</h5>
+
+            <div class="summary-row"><span>Method</span><span class="fw-bold">@Model.PaymentMethod.ToString()</span></div>
+            <div class="summary-row">
+                <span>Status</span>
+                <span class="status-badge @(Model.PaymentStatus == PaymentStatus.Paid ? "status-delivered" : Model.PaymentStatus == PaymentStatus.Refunded ? "status-cancelled" : "status-pending")">
+                    @Model.PaymentStatus.ToString()
+                </span>
+            </div>
+
+            <form asp-area="Admin" asp-controller="Orders" asp-action="UpdatePaymentStatus" method="post" class="mt-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select class="form-select mb-2" name="paymentStatus">
+                    @foreach (var status in paymentStatuses)
+                    {
+                        <option value="@status" selected="@(Model.PaymentStatus == status)">@status.ToString()</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-outline-navy w-100">
+                    <i class="bi bi-cash-coin me-1"></i>Update Payment Status
+                </button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h5 class="panel-title">Customer &amp; Delivery</h5>
+            <div class="summary-row"><span>Name</span><span class="fw-bold">@Model.CustomerName</span></div>
+            <div class="summary-row"><span>Email</span><span class="fs-small">@ViewBag.CustomerEmail</span></div>
+            <div class="summary-row"><span>Phone</span><span class="fs-small">@Model.PhoneNumber</span></div>
+            <p class="fs-small text-muted mt-2 mb-3">@Model.ShippingAddress</p>
+
+            @if (Model.ApplicationUser != null)
+            {
+                <a class="btn btn-outline-navy w-100"
+                   asp-area="Admin" asp-controller="Customers" asp-action="Details" asp-route-id="@Model.ApplicationUserId">
+                    <i class="bi bi-person me-1"></i>View Customer Profile
+                </a>
+            }
+        </div>
+    </div>
+</div>

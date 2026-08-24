@@ -1,0 +1,152 @@
+@model ProductFormViewModel
+
+@{
+    ViewData["Title"] = "Add New Product";
+    ViewData["ActiveMenu"] = "Products";
+    var units = Enum.GetValues(typeof(ProductUnit)).Cast<ProductUnit>().ToList();
+}
+
+<form asp-area="Admin" asp-controller="Products" asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="panel mb-3">
+                <h5 class="panel-title">Product Information</h5>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" asp-for="Name"></label>
+                        <input class="form-control" asp-for="Name" placeholder="Portland Cement Type I - 50 kg Bag" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" asp-for="Description"></label>
+                        <textarea class="form-control" asp-for="Description" rows="5"
+                                  placeholder="Technical description, standards, application and performance"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="Price"></label>
+                        <input class="form-control" asp-for="Price" type="number" step="0.01" />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="DiscountPrice"></label>
+                        <input class="form-control" asp-for="DiscountPrice" type="number" step="0.01" />
+                        <span asp-validation-for="DiscountPrice" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="SKU"></label>
+                        <input class="form-control" asp-for="SKU" placeholder="CEM-PC1-50" />
+                        <span asp-validation-for="SKU" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="StockQuantity"></label>
+                        <input class="form-control" asp-for="StockQuantity" type="number" />
+                        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="Unit"></label>
+                        <select class="form-select" asp-for="Unit">
+                            @foreach (var unit in units)
+                            {
+                                <option value="@unit">@unit.ToString()</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Unit" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="Weight"></label>
+                        <input class="form-control" asp-for="Weight" type="number" step="0.01" />
+                        <span asp-validation-for="Weight" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="CategoryId"></label>
+                        <select class="form-select" asp-for="CategoryId" asp-items="Model.Categories">
+                            <option value="">-- Select a category --</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="BrandId"></label>
+                        <select class="form-select" asp-for="BrandId" asp-items="Model.Brands">
+                            <option value="">-- Select a brand --</option>
+                        </select>
+                        <span asp-validation-for="BrandId" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h5 class="panel-title">Tags</h5>
+                <div class="row g-2">
+                    @foreach (var tag in Model.AvailableTags)
+                    {
+                        <div class="col-6 col-md-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="SelectedTagIds"
+                                       value="@tag.Value" id="tag_@tag.Value" />
+                                <label class="form-check-label fs-small" for="tag_@tag.Value">@tag.Text</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel mb-3">
+                <h5 class="panel-title">Product Images</h5>
+
+                <label class="form-label" asp-for="ImageFile"></label>
+                <input class="form-control" asp-for="ImageFile" type="file" accept="image/*" />
+                <span asp-validation-for="ImageFile" class="text-danger"></span>
+                <p class="fs-small text-muted mt-1">
+                    JPG, JPEG, PNG, WEBP or GIF up to 5 MB. Saved to wwwroot/uploads/products
+                    with a unique file name.
+                </p>
+
+                <hr />
+
+                <label class="form-label" asp-for="GalleryFiles"></label>
+                <input class="form-control" asp-for="GalleryFiles" type="file" accept="image/*" multiple />
+                <span asp-validation-for="GalleryFiles" class="text-danger"></span>
+                <p class="fs-small text-muted mt-1 mb-0">
+                    You can upload several additional gallery images at once.
+                </p>
+            </div>
+
+            <div class="panel mb-3">
+                <h5 class="panel-title">Publishing</h5>
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" asp-for="IsFeatured" />
+                    <label class="form-check-label" asp-for="IsFeatured"></label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" asp-for="IsActive" />
+                    <label class="form-check-label" asp-for="IsActive"></label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-accent w-100">
+                <i class="bi bi-save me-1"></i>Create Product
+            </button>
+            <a class="btn btn-outline-navy w-100 mt-2" asp-area="Admin" asp-controller="Products" asp-action="Index">
+                Cancel
+            </a>
+        </div>
+    </div>
+</form>

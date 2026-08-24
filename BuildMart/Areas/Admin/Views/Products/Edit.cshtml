@@ -1,0 +1,246 @@
+@model ProductFormViewModel
+
+@{
+    ViewData["Title"] = $"Edit {Model.Name}";
+    ViewData["ActiveMenu"] = "Products";
+    var units = Enum.GetValues(typeof(ProductUnit)).Cast<ProductUnit>().ToList();
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <form asp-area="Admin" asp-controller="Products" asp-action="Edit" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ExistingImageUrl" />
+
+            <div class="panel mb-3">
+                <h5 class="panel-title">Product Information</h5>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" asp-for="Name"></label>
+                        <input class="form-control" asp-for="Name" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" asp-for="Description"></label>
+                        <textarea class="form-control" asp-for="Description" rows="5"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="Price"></label>
+                        <input class="form-control" asp-for="Price" type="number" step="0.01" />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="DiscountPrice"></label>
+                        <input class="form-control" asp-for="DiscountPrice" type="number" step="0.01" />
+                        <span asp-validation-for="DiscountPrice" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="SKU"></label>
+                        <input class="form-control" asp-for="SKU" />
+                        <span asp-validation-for="SKU" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="StockQuantity"></label>
+                        <input class="form-control" asp-for="StockQuantity" type="number" />
+                        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="Unit"></label>
+                        <select class="form-select" asp-for="Unit">
+                            @foreach (var unit in units)
+                            {
+                                <option value="@unit">@unit.ToString()</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Unit" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" asp-for="Weight"></label>
+                        <input class="form-control" asp-for="Weight" type="number" step="0.01" />
+                        <span asp-validation-for="Weight" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="CategoryId"></label>
+                        <select class="form-select" asp-for="CategoryId" asp-items="Model.Categories">
+                            <option value="">-- Select a category --</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="BrandId"></label>
+                        <select class="form-select" asp-for="BrandId" asp-items="Model.Brands">
+                            <option value="">-- Select a brand --</option>
+                        </select>
+                        <span asp-validation-for="BrandId" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel mb-3">
+                <h5 class="panel-title">Tags</h5>
+                <div class="row g-2">
+                    @foreach (var tag in Model.AvailableTags)
+                    {
+                        var tagId = int.Parse(tag.Value);
+                        var isSelected = Model.SelectedTagIds.Contains(tagId);
+                        <div class="col-6 col-md-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="SelectedTagIds"
+                                       value="@tag.Value" id="tag_@tag.Value" checked="@isSelected" />
+                                <label class="form-check-label fs-small" for="tag_@tag.Value">@tag.Text</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="panel mb-3">
+                <h5 class="panel-title">Main Image</h5>
+
+                @if (!string.IsNullOrEmpty(Model.ExistingImageUrl))
+                {
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img class="thumb-sm" style="width: 80px; height: 80px;" src="@Model.ExistingImageUrl" alt="@Model.Name"
+                             onerror="this.outerHTML='<span class=\'thumb-sm-placeholder\' style=\'width:80px;height:80px;\'><i class=\'bi bi-image\'></i></span>';" />
+                        <div class="fs-small text-muted">
+                            Current main image.<br />
+                            Uploading a new file replaces it and deletes the old file from server storage.
+                        </div>
+                    </div>
+                }
+
+                <label class="form-label" asp-for="ImageFile">Replace Main Image</label>
+                <input class="form-control" asp-for="ImageFile" type="file" accept="image/*" />
+                <span asp-validation-for="ImageFile" class="text-danger"></span>
+
+                <hr />
+
+                <label class="form-label" asp-for="GalleryFiles">Add Gallery Images</label>
+                <input class="form-control" asp-for="GalleryFiles" type="file" accept="image/*" multiple />
+                <span asp-validation-for="GalleryFiles" class="text-danger"></span>
+            </div>
+
+            <div class="panel mb-3">
+                <h5 class="panel-title">Publishing</h5>
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" asp-for="IsFeatured" />
+                    <label class="form-check-label" asp-for="IsFeatured"></label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" asp-for="IsActive" />
+                    <label class="form-check-label" asp-for="IsActive"></label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-accent">
+                <i class="bi bi-check2 me-1"></i>Save Changes
+            </button>
+            <a class="btn btn-outline-navy" asp-area="Admin" asp-controller="Products" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+
+    <div class="col-lg-4">
+        @* ---------------- Image gallery CRUD (separate forms) ---------------- *@
+        <div class="panel mb-3">
+            <h5 class="panel-title">Image Gallery (@Model.ExistingGallery.Count)</h5>
+
+            @if (!Model.ExistingGallery.Any())
+            {
+                <p class="fs-small text-muted">
+                    No gallery images yet. Upload one below or attach several through the form on the left.
+                </p>
+            }
+            else
+            {
+                <div class="gallery-grid mb-3">
+                    @foreach (var image in Model.ExistingGallery)
+                    {
+                        <div class="gallery-item @(image.IsPrimary ? "is-primary" : "")">
+                            <img class="gallery-thumb" src="@image.ImageUrl" alt="Product image"
+                                 onerror="this.outerHTML='<div class=\'gallery-thumb-placeholder\'><i class=\'bi bi-image\'></i></div>';" />
+                            <div class="gallery-actions">
+                                @if (!image.IsPrimary)
+                                {
+                                    <form asp-area="Admin" asp-controller="Products" asp-action="SetPrimaryImage" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="imageId" value="@image.Id" />
+                                        <input type="hidden" name="productId" value="@Model.Id" />
+                                        <button type="submit" class="btn btn-outline-navy" title="Set as primary">
+                                            <i class="bi bi-star"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-accent disabled" title="Primary image">
+                                        <i class="bi bi-star-fill"></i>
+                                    </span>
+                                }
+
+                                <form asp-area="Admin" asp-controller="Products" asp-action="DeleteImage" method="post"
+                                      data-confirm="Delete this image permanently?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="imageId" value="@image.Id" />
+                                    <input type="hidden" name="productId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-outline-danger" title="Delete image">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <hr />
+
+            <form asp-area="Admin" asp-controller="Products" asp-action="AddImage" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.Id" />
+
+                <label class="form-label">Upload Single Image</label>
+                <input class="form-control mb-2" type="file" name="imageFile" accept="image/*" required />
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="isPrimary" value="true" id="setPrimaryUpload" />
+                    <label class="form-check-label fs-small" for="setPrimaryUpload">Set as primary image</label>
+                </div>
+
+                <button type="submit" class="btn btn-navy w-100 btn-sm">
+                    <i class="bi bi-upload me-1"></i>Upload Image
+                </button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h5 class="panel-title">Quick Links</h5>
+            <a class="btn btn-outline-navy w-100 mb-2"
+               asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
+                <i class="bi bi-eye me-1"></i>View Details
+            </a>
+            <a class="btn btn-outline-navy w-100 mb-2"
+               asp-area="Admin" asp-controller="Inventory" asp-action="UpdateStock" asp-route-id="@Model.Id">
+                <i class="bi bi-clipboard-data me-1"></i>Update Stock
+            </a>
+            <a class="btn btn-outline-danger w-100"
+               asp-area="Admin" asp-controller="Products" asp-action="Delete" asp-route-id="@Model.Id">
+                <i class="bi bi-trash me-1"></i>Delete Product
+            </a>
+        </div>
+    </div>
+</div>

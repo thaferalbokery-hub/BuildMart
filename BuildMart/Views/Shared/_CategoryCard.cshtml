@@ -1,0 +1,55 @@
+@model Category
+
+@{
+    var productCounts = ViewBag.ProductCounts as Dictionary<int, int>;
+    var count = productCounts != null && productCounts.ContainsKey(Model.Id) ? productCounts[Model.Id] : 0;
+}
+
+<a class="category-card" asp-controller="Categories" asp-action="Details" asp-route-id="@Model.Id">
+    <span class="category-icon">
+        @switch (Model.Name)
+        {
+            case "Cement":
+                <i class="bi bi-bucket"></i>
+                break;
+            case "Steel":
+                <i class="bi bi-slash-square"></i>
+                break;
+            case "Bricks":
+                <i class="bi bi-bricks"></i>
+                break;
+            case "Blocks":
+                <i class="bi bi-grid-3x3"></i>
+                break;
+            case "Sand":
+                <i class="bi bi-hourglass-split"></i>
+                break;
+            case "Gravel":
+                <i class="bi bi-circle-square"></i>
+                break;
+            case "Tiles":
+                <i class="bi bi-grid"></i>
+                break;
+            case "Paint":
+                <i class="bi bi-palette"></i>
+                break;
+            case "Plumbing":
+                <i class="bi bi-droplet"></i>
+                break;
+            case "Electrical Materials":
+                <i class="bi bi-lightning-charge"></i>
+                break;
+            case "Tools":
+                <i class="bi bi-tools"></i>
+                break;
+            case "Insulation":
+                <i class="bi bi-layers"></i>
+                break;
+            default:
+                <i class="bi bi-box"></i>
+                break;
+        }
+    </span>
+    <span class="category-name">@Model.Name</span>
+    <span class="category-count">@count product@(count == 1 ? "" : "s")</span>
+</a>

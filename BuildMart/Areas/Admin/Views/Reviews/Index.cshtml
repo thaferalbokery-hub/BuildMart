@@ -1,0 +1,149 @@
+@model List<ReviewRowViewModel>
+
+@{
+    ViewData["Title"] = "Manage Reviews";
+    ViewData["ActiveMenu"] = "Reviews";
+    var approvedFilter = ViewBag.ApprovedFilter as bool?;
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon navy"><i class="bi bi-star"></i></span>
+            <div>
+                <span class="stat-value">@ViewBag.TotalCount</span>
+                <span class="stat-label">Total Reviews</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon warning"><i class="bi bi-hourglass-split"></i></span>
+            <div>
+                <span class="stat-value">@ViewBag.PendingCount</span>
+                <span class="stat-label">Pending Approval</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon success"><i class="bi bi-check-circle"></i></span>
+            <div>
+                <span class="stat-value">@ViewBag.ApprovedCount</span>
+                <span class="stat-label">Approved</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <span class="stat-icon accent"><i class="bi bi-star-half"></i></span>
+            <div>
+                <span class="stat-value">@ViewBag.AverageRating</span>
+                <span class="stat-label">Average Rating</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm @(approvedFilter == null ? "btn-navy" : "btn-outline-navy")"
+       asp-area="Admin" asp-controller="Reviews" asp-action="Index">All Reviews</a>
+    <a class="btn btn-sm @(approvedFilter == false ? "btn-navy" : "btn-outline-navy")"
+       asp-area="Admin" asp-controller="Reviews" asp-action="Index" asp-route-approved="false">Pending Only</a>
+    <a class="btn btn-sm @(approvedFilter == true ? "btn-navy" : "btn-outline-navy")"
+       asp-area="Admin" asp-controller="Reviews" asp-action="Index" asp-route-approved="true">Approved Only</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-star"></i>
+        <h5>No reviews match this filter</h5>
+        <p>Customer reviews appear here for moderation once they are submitted.</p>
+        <a class="btn btn-accent" asp-area="Admin" asp-controller="Reviews" asp-action="Index">Show All Reviews</a>
+    </div>
+}
+else
+{
+    <div class="table-wrapper">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Customer</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var review in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a class="fw-bold text-navy"
+                                   asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@review.ProductId">
+                                    @review.ProductName
+                                </a>
+                            </td>
+                            <td>
+                                <div class="fs-small fw-semibold">@review.CustomerName</div>
+                                <span class="fs-small text-muted">@review.CustomerEmail</span>
+                            </td>
+                            <td class="text-nowrap review-stars">
+                                @for (var star = 1; star <= 5; star++)
+                                {
+                                    <i class="bi @(star <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                }
+                            </td>
+                            <td class="fs-small">@review.Comment</td>
+                            <td class="fs-small text-muted text-nowrap">@review.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="status-badge @(review.IsApproved ? "status-delivered" : "status-pending")">
+                                    @(review.IsApproved ? "Approved" : "Pending")
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (!review.IsApproved)
+                                {
+                                    <form asp-area="Admin" asp-controller="Reviews" asp-action="Approve" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@review.Id" />
+                                        <input type="hidden" name="approved" value="@approvedFilter" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Approve">
+                                            <i class="bi bi-check2"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-area="Admin" asp-controller="Reviews" asp-action="Reject" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@review.Id" />
+                                        <input type="hidden" name="approved" value="@approvedFilter" />
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Unpublish">
+                                            <i class="bi bi-eye-slash"></i>
+                                        </button>
+                                    </form>
+                                }
+
+                                <form asp-area="Admin" asp-controller="Reviews" asp-action="Delete" method="post"
+                                      class="d-inline" data-confirm="Delete this review permanently?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@review.Id" />
+                                    <input type="hidden" name="approved" value="@approvedFilter" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

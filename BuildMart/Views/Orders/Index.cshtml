@@ -1,0 +1,88 @@
+@model List<OrderListViewModel>
+
+@{
+    ViewData["Title"] = "My Orders";
+
+    string StatusClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "status-pending",
+        OrderStatus.Confirmed => "status-confirmed",
+        OrderStatus.Processing => "status-processing",
+        OrderStatus.Shipped => "status-shipped",
+        OrderStatus.Delivered => "status-delivered",
+        _ => "status-cancelled"
+    };
+}
+
+<div class="page-head">
+    <div class="container">
+        <h1>My Orders</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">My Orders</li>
+            </ol>
+        </nav>
+        <span class="fs-small text-muted">
+            @ViewBag.OrderCount order(s) &middot; Total spent @(((decimal)ViewBag.TotalSpent).ToString("C"))
+        </span>
+    </div>
+</div>
+
+<div class="container">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <h5>You have not placed any orders yet</h5>
+            <p>When you place an order it will appear here with full tracking information.</p>
+            <a class="btn btn-accent" asp-controller="Products" asp-action="Index">Browse Products</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-navy">@order.OrderNumber</td>
+                                <td>@order.OrderDate.ToString("dd MMM yyyy")</td>
+                                <td>@order.ItemCount</td>
+                                <td class="fw-bold">@order.TotalAmount.ToString("C")</td>
+                                <td>
+                                    <div class="fs-small">@order.PaymentMethod.ToString()</div>
+                                    <span class="fs-small text-muted">@order.PaymentStatus.ToString()</span>
+                                </td>
+                                <td><span class="status-badge @StatusClass(order.Status)">@order.Status.ToString()</span></td>
+                                <td class="text-nowrap">
+                                    <a class="btn btn-sm btn-outline-navy"
+                                       asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">
+                                        Details
+                                    </a>
+                                    <a class="btn btn-sm btn-accent"
+                                       asp-controller="Orders" asp-action="Track" asp-route-id="@order.Id">
+                                        Track
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

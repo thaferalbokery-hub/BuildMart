@@ -1,0 +1,10 @@
+@model int
+
+<a class="nav-icon-link" asp-controller="Cart" asp-action="Index" title="Shopping Cart">
+    <i class="bi bi-cart3"></i>
+    <span class="nav-icon-label">Cart</span>
+    @if (Model > 0)
+    {
+        <span class="nav-badge">@Model</span>
+    }
+</a>

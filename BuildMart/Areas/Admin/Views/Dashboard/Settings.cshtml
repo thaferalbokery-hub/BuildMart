@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Store Settings";
+    ViewData["ActiveMenu"] = "Settings";
+}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panel">
+            <h5 class="panel-title">Store Configuration</h5>
+            <p class="fs-small text-muted">
+                These values are read from appsettings.json and applied across the storefront and
+                the administration panel.
+            </p>
+
+            <div class="summary-row"><span>Store Name</span><span class="fw-bold">@ViewBag.StoreName</span></div>
+            <div class="summary-row"><span>Currency</span><span class="fw-bold">@ViewBag.Currency</span></div>
+            <div class="summary-row"><span>Low Stock Threshold</span><span class="fw-bold">@ViewBag.LowStockThreshold units</span></div>
+            <div class="summary-row"><span>Support Email</span><span class="fw-bold">@ViewBag.SupportEmail</span></div>
+            <div class="summary-row"><span>Support Phone</span><span class="fw-bold">@ViewBag.SupportPhone</span></div>
+            <div class="summary-row"><span>Free Delivery Threshold</span><span class="fw-bold">$1,000.00</span></div>
+            <div class="summary-row"><span>Standard Delivery Fee</span><span class="fw-bold">$25.00</span></div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="panel">
+            <h5 class="panel-title">System Information</h5>
+            <div class="summary-row"><span>Framework</span><span class="fw-bold">ASP.NET Core MVC (.NET 8)</span></div>
+            <div class="summary-row"><span>ORM</span><span class="fw-bold">Entity Framework Core</span></div>
+            <div class="summary-row"><span>Database</span><span class="fw-bold">SQL Server</span></div>
+            <div class="summary-row"><span>Authentication</span><span class="fw-bold">ASP.NET Core Identity</span></div>
+            <div class="summary-row"><span>Roles</span><span class="fw-bold">Admin, Customer</span></div>
+            <div class="summary-row"><span>Payment Methods</span><span class="fw-bold">Cash on Delivery, Bank Transfer</span></div>
+        </div>
+
+        <div class="panel mt-3">
+            <h5 class="panel-title">Image Upload Rules</h5>
+            <div class="summary-row"><span>Product Images Folder</span><span class="fw-bold">wwwroot/uploads/products</span></div>
+            <div class="summary-row"><span>Category Images Folder</span><span class="fw-bold">wwwroot/uploads/categories</span></div>
+            <div class="summary-row"><span>Brand Logos Folder</span><span class="fw-bold">wwwroot/uploads/brands</span></div>
+            <div class="summary-row"><span>Allowed Extensions</span><span class="fw-bold">jpg, jpeg, png, webp, gif</span></div>
+            <div class="summary-row"><span>Maximum File Size</span><span class="fw-bold">5 MB</span></div>
+        </div>
+    </div>
+</div>

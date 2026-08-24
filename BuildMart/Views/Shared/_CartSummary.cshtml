@@ -1,0 +1,42 @@
+@model CartViewModel
+
+<div class="summary-card">
+    <h5 class="summary-title">Order Summary</h5>
+
+    <div class="summary-row">
+        <span>Items</span>
+        <span>@Model.ItemCount</span>
+    </div>
+    <div class="summary-row">
+        <span>Subtotal</span>
+        <span>@Model.Subtotal.ToString("C")</span>
+    </div>
+    <div class="summary-row">
+        <span>Shipping</span>
+        <span>
+            @if (Model.ShippingFee == 0m && Model.Items.Any())
+            {
+                <span class="text-success fw-semibold">Free</span>
+            }
+            else
+            {
+                @Model.ShippingFee.ToString("C")
+            }
+        </span>
+    </div>
+
+    <hr />
+
+    <div class="summary-row summary-total">
+        <span>Total</span>
+        <span>@Model.Total.ToString("C")</span>
+    </div>
+
+    @if (Model.Subtotal > 0 && Model.Subtotal < 1000m)
+    {
+        <p class="summary-note">
+            <i class="bi bi-info-circle me-1"></i>
+            Spend @((1000m - Model.Subtotal).ToString("C")) more to qualify for free delivery.
+        </p>
+    }
+</div>

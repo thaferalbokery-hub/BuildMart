@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container">
+    <div class="empty-state my-5">
+        <i class="bi bi-shield-exclamation"></i>
+        <h5>Access Denied</h5>
+        <p>
+            Your account does not have permission to open this page. Administrator sections are
+            restricted to users in the Admin role.
+        </p>
+        <a class="btn btn-accent" asp-controller="Home" asp-action="Index">Return to Home</a>
+        <a class="btn btn-outline-navy ms-2" asp-controller="Products" asp-action="Index">Browse Products</a>
+    </div>
+</div>
